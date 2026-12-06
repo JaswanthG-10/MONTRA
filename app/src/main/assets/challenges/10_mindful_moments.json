@@ -1,0 +1,308 @@
+{
+  "id": "mindful_moments",
+  "title": "Mindful Moments",
+  "subtitle": "Anchor attention in ordinary daily transitions.",
+  "categorySlug": "mindfulness",
+  "badgeIconKey": "lotus",
+  "isPremium": true,
+  "sortOrder": 10,
+  "days": [
+    {
+      "dayNumber": 1,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 1: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Take three mindful breaths before opening your laptop."
+      ]
+    },
+    {
+      "dayNumber": 2,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 2: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Notice the warmth and taste of your morning drink.",
+        "Pause for 60 seconds of quiet stillness at noon."
+      ]
+    },
+    {
+      "dayNumber": 3,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 3: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Pause for 60 seconds of quiet stillness at noon."
+      ]
+    },
+    {
+      "dayNumber": 4,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 4: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Take three mindful breaths before opening your laptop.",
+        "Notice the warmth and taste of your morning drink."
+      ]
+    },
+    {
+      "dayNumber": 5,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 5: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Notice the warmth and taste of your morning drink."
+      ]
+    },
+    {
+      "dayNumber": 6,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 6: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Pause for 60 seconds of quiet stillness at noon.",
+        "Take three mindful breaths before opening your laptop."
+      ]
+    },
+    {
+      "dayNumber": 7,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 7: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Take three mindful breaths before opening your laptop."
+      ]
+    },
+    {
+      "dayNumber": 8,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 8: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Notice the warmth and taste of your morning drink.",
+        "Pause for 60 seconds of quiet stillness at noon."
+      ]
+    },
+    {
+      "dayNumber": 9,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 9: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Pause for 60 seconds of quiet stillness at noon."
+      ]
+    },
+    {
+      "dayNumber": 10,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 10: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Take three mindful breaths before opening your laptop.",
+        "Notice the warmth and taste of your morning drink."
+      ]
+    },
+    {
+      "dayNumber": 11,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 11: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Walk slowly for 5 minutes noticing sounds and light.",
+        "Observe a passing worry without acting on it."
+      ]
+    },
+    {
+      "dayNumber": 12,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 12: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Observe a passing worry without acting on it.",
+        "Spend 5 minutes on the Montra breath or focus timer."
+      ]
+    },
+    {
+      "dayNumber": 13,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 13: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Spend 5 minutes on the Montra breath or focus timer.",
+        "Walk slowly for 5 minutes noticing sounds and light."
+      ]
+    },
+    {
+      "dayNumber": 14,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 14: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Walk slowly for 5 minutes noticing sounds and light.",
+        "Observe a passing worry without acting on it."
+      ]
+    },
+    {
+      "dayNumber": 15,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 15: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Observe a passing worry without acting on it.",
+        "Spend 5 minutes on the Montra breath or focus timer."
+      ]
+    },
+    {
+      "dayNumber": 16,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 16: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Spend 5 minutes on the Montra breath or focus timer.",
+        "Walk slowly for 5 minutes noticing sounds and light."
+      ]
+    },
+    {
+      "dayNumber": 17,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 17: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Walk slowly for 5 minutes noticing sounds and light.",
+        "Observe a passing worry without acting on it."
+      ]
+    },
+    {
+      "dayNumber": 18,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 18: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Observe a passing worry without acting on it.",
+        "Spend 5 minutes on the Montra breath or focus timer."
+      ]
+    },
+    {
+      "dayNumber": 19,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 19: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Spend 5 minutes on the Montra breath or focus timer.",
+        "Walk slowly for 5 minutes noticing sounds and light."
+      ]
+    },
+    {
+      "dayNumber": 20,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 20: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Walk slowly for 5 minutes noticing sounds and light.",
+        "Observe a passing worry without acting on it."
+      ]
+    },
+    {
+      "dayNumber": 21,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 21: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Carry your chosen Daily Mantra through the afternoon.",
+        "Anchor three daily transitions with a single slow breath."
+      ]
+    },
+    {
+      "dayNumber": 22,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 22: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Anchor three daily transitions with a single slow breath.",
+        "Reflect on one feeling with kindness tonight."
+      ]
+    },
+    {
+      "dayNumber": 23,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 23: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Reflect on one feeling with kindness tonight.",
+        "Carry your chosen Daily Mantra through the afternoon."
+      ]
+    },
+    {
+      "dayNumber": 24,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 24: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Carry your chosen Daily Mantra through the afternoon.",
+        "Anchor three daily transitions with a single slow breath."
+      ]
+    },
+    {
+      "dayNumber": 25,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 25: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Anchor three daily transitions with a single slow breath.",
+        "Reflect on one feeling with kindness tonight.",
+        "Carry your chosen Daily Mantra through the afternoon."
+      ]
+    },
+    {
+      "dayNumber": 26,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 26: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Reflect on one feeling with kindness tonight.",
+        "Carry your chosen Daily Mantra through the afternoon."
+      ]
+    },
+    {
+      "dayNumber": 27,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 27: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Carry your chosen Daily Mantra through the afternoon.",
+        "Anchor three daily transitions with a single slow breath."
+      ]
+    },
+    {
+      "dayNumber": 28,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 28: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Anchor three daily transitions with a single slow breath.",
+        "Reflect on one feeling with kindness tonight."
+      ]
+    },
+    {
+      "dayNumber": 29,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 29: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Reflect on one feeling with kindness tonight.",
+        "Carry your chosen Daily Mantra through the afternoon."
+      ]
+    },
+    {
+      "dayNumber": 30,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 30: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Anchor three daily transitions with a single slow breath.",
+        "Reflect on one feeling with kindness tonight.",
+        "Carry your chosen Daily Mantra through the afternoon."
+      ]
+    }
+  ]
+}

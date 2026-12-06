@@ -1,0 +1,308 @@
+{
+  "id": "exhale_and_unwind",
+  "title": "Exhale & Unwind",
+  "subtitle": "Nervous-system resets for calmer afternoons and evenings.",
+  "categorySlug": "stress_relief",
+  "badgeIconKey": "wave",
+  "isPremium": true,
+  "sortOrder": 5,
+  "days": [
+    {
+      "dayNumber": 1,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 1: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Unclench your jaw and drop your shoulders at midday."
+      ]
+    },
+    {
+      "dayNumber": 2,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 2: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Take five slow breaths (4s in, 6s out).",
+        "Step away from your desk for 5 minutes."
+      ]
+    },
+    {
+      "dayNumber": 3,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 3: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Step away from your desk for 5 minutes."
+      ]
+    },
+    {
+      "dayNumber": 4,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 4: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Unclench your jaw and drop your shoulders at midday.",
+        "Take five slow breaths (4s in, 6s out)."
+      ]
+    },
+    {
+      "dayNumber": 5,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 5: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Take five slow breaths (4s in, 6s out)."
+      ]
+    },
+    {
+      "dayNumber": 6,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 6: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Step away from your desk for 5 minutes.",
+        "Unclench your jaw and drop your shoulders at midday."
+      ]
+    },
+    {
+      "dayNumber": 7,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 7: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Unclench your jaw and drop your shoulders at midday."
+      ]
+    },
+    {
+      "dayNumber": 8,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 8: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Take five slow breaths (4s in, 6s out).",
+        "Step away from your desk for 5 minutes."
+      ]
+    },
+    {
+      "dayNumber": 9,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 9: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Step away from your desk for 5 minutes."
+      ]
+    },
+    {
+      "dayNumber": 10,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 10: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Unclench your jaw and drop your shoulders at midday.",
+        "Take five slow breaths (4s in, 6s out)."
+      ]
+    },
+    {
+      "dayNumber": 11,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 11: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Play 10 minutes of Rain or Ocean ambient sound.",
+        "Notice one stressor you can set down until tomorrow."
+      ]
+    },
+    {
+      "dayNumber": 12,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 12: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Notice one stressor you can set down until tomorrow.",
+        "Take a 10-minute outdoor walk without audio."
+      ]
+    },
+    {
+      "dayNumber": 13,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 13: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Take a 10-minute outdoor walk without audio.",
+        "Play 10 minutes of Rain or Ocean ambient sound."
+      ]
+    },
+    {
+      "dayNumber": 14,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 14: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Play 10 minutes of Rain or Ocean ambient sound.",
+        "Notice one stressor you can set down until tomorrow."
+      ]
+    },
+    {
+      "dayNumber": 15,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 15: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Notice one stressor you can set down until tomorrow.",
+        "Take a 10-minute outdoor walk without audio."
+      ]
+    },
+    {
+      "dayNumber": 16,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 16: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Take a 10-minute outdoor walk without audio.",
+        "Play 10 minutes of Rain or Ocean ambient sound."
+      ]
+    },
+    {
+      "dayNumber": 17,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 17: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Play 10 minutes of Rain or Ocean ambient sound.",
+        "Notice one stressor you can set down until tomorrow."
+      ]
+    },
+    {
+      "dayNumber": 18,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 18: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Notice one stressor you can set down until tomorrow.",
+        "Take a 10-minute outdoor walk without audio."
+      ]
+    },
+    {
+      "dayNumber": 19,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 19: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Take a 10-minute outdoor walk without audio.",
+        "Play 10 minutes of Rain or Ocean ambient sound."
+      ]
+    },
+    {
+      "dayNumber": 20,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 20: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Play 10 minutes of Rain or Ocean ambient sound.",
+        "Notice one stressor you can set down until tomorrow."
+      ]
+    },
+    {
+      "dayNumber": 21,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 21: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Close the day with a calming Montra mantra.",
+        "Practice a 5-minute evening decompression ritual."
+      ]
+    },
+    {
+      "dayNumber": 22,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 22: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Practice a 5-minute evening decompression ritual.",
+        "Write three steady moments from today."
+      ]
+    },
+    {
+      "dayNumber": 23,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 23: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Write three steady moments from today.",
+        "Close the day with a calming Montra mantra."
+      ]
+    },
+    {
+      "dayNumber": 24,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 24: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Close the day with a calming Montra mantra.",
+        "Practice a 5-minute evening decompression ritual."
+      ]
+    },
+    {
+      "dayNumber": 25,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 25: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Practice a 5-minute evening decompression ritual.",
+        "Write three steady moments from today.",
+        "Close the day with a calming Montra mantra."
+      ]
+    },
+    {
+      "dayNumber": 26,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 26: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Write three steady moments from today.",
+        "Close the day with a calming Montra mantra."
+      ]
+    },
+    {
+      "dayNumber": 27,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 27: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Close the day with a calming Montra mantra.",
+        "Practice a 5-minute evening decompression ritual."
+      ]
+    },
+    {
+      "dayNumber": 28,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 28: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Practice a 5-minute evening decompression ritual.",
+        "Write three steady moments from today."
+      ]
+    },
+    {
+      "dayNumber": 29,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 29: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Write three steady moments from today.",
+        "Close the day with a calming Montra mantra."
+      ]
+    },
+    {
+      "dayNumber": 30,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 30: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Practice a 5-minute evening decompression ritual.",
+        "Write three steady moments from today.",
+        "Close the day with a calming Montra mantra."
+      ]
+    }
+  ]
+}

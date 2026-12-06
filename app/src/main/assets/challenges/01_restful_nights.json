@@ -1,0 +1,308 @@
+{
+  "id": "restful_nights",
+  "title": "Restful Nights",
+  "subtitle": "Gentle 30-day wind-down for deeper, steadier sleep.",
+  "categorySlug": "sleep",
+  "badgeIconKey": "moon",
+  "isPremium": false,
+  "sortOrder": 1,
+  "days": [
+    {
+      "dayNumber": 1,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 1: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Dim bright overhead lights 45 minutes before bed."
+      ]
+    },
+    {
+      "dayNumber": 2,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 2: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Set a consistent lights-out target window.",
+        "Place your phone charger outside arm's reach."
+      ]
+    },
+    {
+      "dayNumber": 3,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 3: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Place your phone charger outside arm's reach."
+      ]
+    },
+    {
+      "dayNumber": 4,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 4: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Dim bright overhead lights 45 minutes before bed.",
+        "Set a consistent lights-out target window."
+      ]
+    },
+    {
+      "dayNumber": 5,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 5: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Set a consistent lights-out target window."
+      ]
+    },
+    {
+      "dayNumber": 6,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 6: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Place your phone charger outside arm's reach.",
+        "Dim bright overhead lights 45 minutes before bed."
+      ]
+    },
+    {
+      "dayNumber": 7,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 7: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Dim bright overhead lights 45 minutes before bed."
+      ]
+    },
+    {
+      "dayNumber": 8,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 8: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Set a consistent lights-out target window.",
+        "Place your phone charger outside arm's reach."
+      ]
+    },
+    {
+      "dayNumber": 9,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 9: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Place your phone charger outside arm's reach."
+      ]
+    },
+    {
+      "dayNumber": 10,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 10: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Dim bright overhead lights 45 minutes before bed.",
+        "Set a consistent lights-out target window."
+      ]
+    },
+    {
+      "dayNumber": 11,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 11: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Sip caffeine-free herbal tea after dinner.",
+        "Write tomorrow's top task on paper so your mind can rest."
+      ]
+    },
+    {
+      "dayNumber": 12,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 12: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Write tomorrow's top task on paper so your mind can rest.",
+        "Keep bedroom cool and quiet before rest."
+      ]
+    },
+    {
+      "dayNumber": 13,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 13: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Keep bedroom cool and quiet before rest.",
+        "Sip caffeine-free herbal tea after dinner."
+      ]
+    },
+    {
+      "dayNumber": 14,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 14: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Sip caffeine-free herbal tea after dinner.",
+        "Write tomorrow's top task on paper so your mind can rest."
+      ]
+    },
+    {
+      "dayNumber": 15,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 15: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Write tomorrow's top task on paper so your mind can rest.",
+        "Keep bedroom cool and quiet before rest."
+      ]
+    },
+    {
+      "dayNumber": 16,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 16: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Keep bedroom cool and quiet before rest.",
+        "Sip caffeine-free herbal tea after dinner."
+      ]
+    },
+    {
+      "dayNumber": 17,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 17: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Sip caffeine-free herbal tea after dinner.",
+        "Write tomorrow's top task on paper so your mind can rest."
+      ]
+    },
+    {
+      "dayNumber": 18,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 18: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Write tomorrow's top task on paper so your mind can rest.",
+        "Keep bedroom cool and quiet before rest."
+      ]
+    },
+    {
+      "dayNumber": 19,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 19: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Keep bedroom cool and quiet before rest.",
+        "Sip caffeine-free herbal tea after dinner."
+      ]
+    },
+    {
+      "dayNumber": 20,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 20: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Sip caffeine-free herbal tea after dinner.",
+        "Write tomorrow's top task on paper so your mind can rest."
+      ]
+    },
+    {
+      "dayNumber": 21,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 21: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Notice how morning clarity reflects last night's wind-down.",
+        "Protect your 30-minute screen sunset tonight."
+      ]
+    },
+    {
+      "dayNumber": 22,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 22: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Protect your 30-minute screen sunset tonight.",
+        "Take 6 slow exhales once lights are out."
+      ]
+    },
+    {
+      "dayNumber": 23,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 23: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Take 6 slow exhales once lights are out.",
+        "Notice how morning clarity reflects last night's wind-down."
+      ]
+    },
+    {
+      "dayNumber": 24,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 24: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Notice how morning clarity reflects last night's wind-down.",
+        "Protect your 30-minute screen sunset tonight."
+      ]
+    },
+    {
+      "dayNumber": 25,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 25: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Protect your 30-minute screen sunset tonight.",
+        "Take 6 slow exhales once lights are out.",
+        "Notice how morning clarity reflects last night's wind-down."
+      ]
+    },
+    {
+      "dayNumber": 26,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 26: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Take 6 slow exhales once lights are out.",
+        "Notice how morning clarity reflects last night's wind-down."
+      ]
+    },
+    {
+      "dayNumber": 27,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 27: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Notice how morning clarity reflects last night's wind-down.",
+        "Protect your 30-minute screen sunset tonight."
+      ]
+    },
+    {
+      "dayNumber": 28,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 28: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Protect your 30-minute screen sunset tonight.",
+        "Take 6 slow exhales once lights are out."
+      ]
+    },
+    {
+      "dayNumber": 29,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 29: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Take 6 slow exhales once lights are out.",
+        "Notice how morning clarity reflects last night's wind-down."
+      ]
+    },
+    {
+      "dayNumber": 30,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 30: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Protect your 30-minute screen sunset tonight.",
+        "Take 6 slow exhales once lights are out.",
+        "Notice how morning clarity reflects last night's wind-down."
+      ]
+    }
+  ]
+}

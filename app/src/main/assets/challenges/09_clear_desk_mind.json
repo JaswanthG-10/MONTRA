@@ -1,0 +1,308 @@
+{
+  "id": "clear_desk_mind",
+  "title": "Clear Desk, Clear Mind",
+  "subtitle": "Gentle decluttering and intentional daily closure.",
+  "categorySlug": "productivity",
+  "badgeIconKey": "leaf",
+  "isPremium": true,
+  "sortOrder": 9,
+  "days": [
+    {
+      "dayNumber": 1,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 1: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Clear five stray items from your desk or table."
+      ]
+    },
+    {
+      "dayNumber": 2,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 2: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Delete or archive five unneeded files or emails.",
+        "Put keys, bag, or tools in one dedicated spot."
+      ]
+    },
+    {
+      "dayNumber": 3,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 3: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Put keys, bag, or tools in one dedicated spot."
+      ]
+    },
+    {
+      "dayNumber": 4,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 4: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Clear five stray items from your desk or table.",
+        "Delete or archive five unneeded files or emails."
+      ]
+    },
+    {
+      "dayNumber": 5,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 5: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Delete or archive five unneeded files or emails."
+      ]
+    },
+    {
+      "dayNumber": 6,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 6: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Put keys, bag, or tools in one dedicated spot.",
+        "Clear five stray items from your desk or table."
+      ]
+    },
+    {
+      "dayNumber": 7,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 7: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Clear five stray items from your desk or table."
+      ]
+    },
+    {
+      "dayNumber": 8,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 8: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Delete or archive five unneeded files or emails.",
+        "Put keys, bag, or tools in one dedicated spot."
+      ]
+    },
+    {
+      "dayNumber": 9,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 9: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Put keys, bag, or tools in one dedicated spot."
+      ]
+    },
+    {
+      "dayNumber": 10,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 10: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Clear five stray items from your desk or table.",
+        "Delete or archive five unneeded files or emails."
+      ]
+    },
+    {
+      "dayNumber": 11,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 11: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Group loose notes into one Montra task list.",
+        "Declutter one small drawer or digital folder."
+      ]
+    },
+    {
+      "dayNumber": 12,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 12: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Declutter one small drawer or digital folder.",
+        "Reset your workspace for 3 minutes before closing work."
+      ]
+    },
+    {
+      "dayNumber": 13,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 13: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Reset your workspace for 3 minutes before closing work.",
+        "Group loose notes into one Montra task list."
+      ]
+    },
+    {
+      "dayNumber": 14,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 14: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Group loose notes into one Montra task list.",
+        "Declutter one small drawer or digital folder."
+      ]
+    },
+    {
+      "dayNumber": 15,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 15: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Declutter one small drawer or digital folder.",
+        "Reset your workspace for 3 minutes before closing work."
+      ]
+    },
+    {
+      "dayNumber": 16,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 16: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Reset your workspace for 3 minutes before closing work.",
+        "Group loose notes into one Montra task list."
+      ]
+    },
+    {
+      "dayNumber": 17,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 17: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Group loose notes into one Montra task list.",
+        "Declutter one small drawer or digital folder."
+      ]
+    },
+    {
+      "dayNumber": 18,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 18: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Declutter one small drawer or digital folder.",
+        "Reset your workspace for 3 minutes before closing work."
+      ]
+    },
+    {
+      "dayNumber": 19,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 19: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Reset your workspace for 3 minutes before closing work.",
+        "Group loose notes into one Montra task list."
+      ]
+    },
+    {
+      "dayNumber": 20,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 20: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Group loose notes into one Montra task list.",
+        "Declutter one small drawer or digital folder."
+      ]
+    },
+    {
+      "dayNumber": 21,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 21: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Enjoy starting tomorrow in an uncluttered space.",
+        "Maintain a 5-minute evening surface reset."
+      ]
+    },
+    {
+      "dayNumber": 22,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 22: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Maintain a 5-minute evening surface reset.",
+        "Keep only today's active tool on your desk."
+      ]
+    },
+    {
+      "dayNumber": 23,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 23: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Keep only today's active tool on your desk.",
+        "Enjoy starting tomorrow in an uncluttered space."
+      ]
+    },
+    {
+      "dayNumber": 24,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 24: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Enjoy starting tomorrow in an uncluttered space.",
+        "Maintain a 5-minute evening surface reset."
+      ]
+    },
+    {
+      "dayNumber": 25,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 25: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Maintain a 5-minute evening surface reset.",
+        "Keep only today's active tool on your desk.",
+        "Enjoy starting tomorrow in an uncluttered space."
+      ]
+    },
+    {
+      "dayNumber": 26,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 26: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Keep only today's active tool on your desk.",
+        "Enjoy starting tomorrow in an uncluttered space."
+      ]
+    },
+    {
+      "dayNumber": 27,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 27: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Enjoy starting tomorrow in an uncluttered space.",
+        "Maintain a 5-minute evening surface reset."
+      ]
+    },
+    {
+      "dayNumber": 28,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 28: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Maintain a 5-minute evening surface reset.",
+        "Keep only today's active tool on your desk."
+      ]
+    },
+    {
+      "dayNumber": 29,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 29: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Keep only today's active tool on your desk.",
+        "Enjoy starting tomorrow in an uncluttered space."
+      ]
+    },
+    {
+      "dayNumber": 30,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 30: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Maintain a 5-minute evening surface reset.",
+        "Keep only today's active tool on your desk.",
+        "Enjoy starting tomorrow in an uncluttered space."
+      ]
+    }
+  ]
+}

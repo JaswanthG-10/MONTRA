@@ -1,0 +1,308 @@
+{
+  "id": "hydration_vitality",
+  "title": "Hydration & Vitality",
+  "subtitle": "Steady daily hydration and gentle energy rhythms.",
+  "categorySlug": "health",
+  "badgeIconKey": "water",
+  "isPremium": true,
+  "sortOrder": 11,
+  "days": [
+    {
+      "dayNumber": 1,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 1: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Drink one full glass of water right after waking."
+      ]
+    },
+    {
+      "dayNumber": 2,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 2: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Refill your bottle before afternoon work begins.",
+        "Notice how hydration affects mid-afternoon focus."
+      ]
+    },
+    {
+      "dayNumber": 3,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 3: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Notice how hydration affects mid-afternoon focus."
+      ]
+    },
+    {
+      "dayNumber": 4,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 4: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Drink one full glass of water right after waking.",
+        "Refill your bottle before afternoon work begins."
+      ]
+    },
+    {
+      "dayNumber": 5,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 5: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Refill your bottle before afternoon work begins."
+      ]
+    },
+    {
+      "dayNumber": 6,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 6: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Notice how hydration affects mid-afternoon focus.",
+        "Drink one full glass of water right after waking."
+      ]
+    },
+    {
+      "dayNumber": 7,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 7: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Drink one full glass of water right after waking."
+      ]
+    },
+    {
+      "dayNumber": 8,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 8: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Refill your bottle before afternoon work begins.",
+        "Notice how hydration affects mid-afternoon focus."
+      ]
+    },
+    {
+      "dayNumber": 9,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 9: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Notice how hydration affects mid-afternoon focus."
+      ]
+    },
+    {
+      "dayNumber": 10,
+      "stageNumber": 1,
+      "stageTitle": "Start Small",
+      "guidanceNote": "Day 10: Keep the step light so showing up feels natural.",
+      "tasks": [
+        "Drink one full glass of water right after waking.",
+        "Refill your bottle before afternoon work begins."
+      ]
+    },
+    {
+      "dayNumber": 11,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 11: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Pair every cup of coffee or tea with a glass of water.",
+        "Choose water instead of a sweetened afternoon drink."
+      ]
+    },
+    {
+      "dayNumber": 12,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 12: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Choose water instead of a sweetened afternoon drink.",
+        "Log at least 5 glasses of water across the day."
+      ]
+    },
+    {
+      "dayNumber": 13,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 13: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Log at least 5 glasses of water across the day.",
+        "Pair every cup of coffee or tea with a glass of water."
+      ]
+    },
+    {
+      "dayNumber": 14,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 14: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Pair every cup of coffee or tea with a glass of water.",
+        "Choose water instead of a sweetened afternoon drink."
+      ]
+    },
+    {
+      "dayNumber": 15,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 15: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Choose water instead of a sweetened afternoon drink.",
+        "Log at least 5 glasses of water across the day."
+      ]
+    },
+    {
+      "dayNumber": 16,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 16: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Log at least 5 glasses of water across the day.",
+        "Pair every cup of coffee or tea with a glass of water."
+      ]
+    },
+    {
+      "dayNumber": 17,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 17: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Pair every cup of coffee or tea with a glass of water.",
+        "Choose water instead of a sweetened afternoon drink."
+      ]
+    },
+    {
+      "dayNumber": 18,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 18: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Choose water instead of a sweetened afternoon drink.",
+        "Log at least 5 glasses of water across the day."
+      ]
+    },
+    {
+      "dayNumber": 19,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 19: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Log at least 5 glasses of water across the day.",
+        "Pair every cup of coffee or tea with a glass of water."
+      ]
+    },
+    {
+      "dayNumber": 20,
+      "stageNumber": 2,
+      "stageTitle": "Build Consistency",
+      "guidanceNote": "Day 20: Connect today's action to an anchor you already do.",
+      "tasks": [
+        "Pair every cup of coffee or tea with a glass of water.",
+        "Choose water instead of a sweetened afternoon drink."
+      ]
+    },
+    {
+      "dayNumber": 21,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 21: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Reflect on your 30-day energy shift.",
+        "Hit your full hydration goal before evening."
+      ]
+    },
+    {
+      "dayNumber": 22,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 22: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Hit your full hydration goal before evening.",
+        "Keep a filled glass ready on the counter for tomorrow morning."
+      ]
+    },
+    {
+      "dayNumber": 23,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 23: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Keep a filled glass ready on the counter for tomorrow morning.",
+        "Reflect on your 30-day energy shift."
+      ]
+    },
+    {
+      "dayNumber": 24,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 24: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Reflect on your 30-day energy shift.",
+        "Hit your full hydration goal before evening."
+      ]
+    },
+    {
+      "dayNumber": 25,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 25: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Hit your full hydration goal before evening.",
+        "Keep a filled glass ready on the counter for tomorrow morning.",
+        "Reflect on your 30-day energy shift."
+      ]
+    },
+    {
+      "dayNumber": 26,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 26: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Keep a filled glass ready on the counter for tomorrow morning.",
+        "Reflect on your 30-day energy shift."
+      ]
+    },
+    {
+      "dayNumber": 27,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 27: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Reflect on your 30-day energy shift.",
+        "Hit your full hydration goal before evening."
+      ]
+    },
+    {
+      "dayNumber": 28,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 28: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Hit your full hydration goal before evening.",
+        "Keep a filled glass ready on the counter for tomorrow morning."
+      ]
+    },
+    {
+      "dayNumber": 29,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 29: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Keep a filled glass ready on the counter for tomorrow morning.",
+        "Reflect on your 30-day energy shift."
+      ]
+    },
+    {
+      "dayNumber": 30,
+      "stageNumber": 3,
+      "stageTitle": "Lock In",
+      "guidanceNote": "Day 30: Make this rhythm yours for the long run.",
+      "tasks": [
+        "Hit your full hydration goal before evening.",
+        "Keep a filled glass ready on the counter for tomorrow morning.",
+        "Reflect on your 30-day energy shift."
+      ]
+    }
+  ]
+}

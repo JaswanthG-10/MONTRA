@@ -1,0 +1,2 @@
+-keep class com.montra.app.** { *; }
+-dontwarn kotlinx.serialization.**
