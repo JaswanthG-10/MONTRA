@@ -2,8 +2,6 @@ package com.montra.app.core.data.di
 
 import android.content.Context
 import androidx.room.Room
-import com.montra.app.core.data.backup.LocalBackupManager
-import com.montra.app.core.data.backup.NoOpCloudBackupRepository
 import com.montra.app.core.data.local.MontraDatabase
 import com.montra.app.core.data.repository.*
 import com.montra.app.core.domain.repository.*
@@ -24,6 +22,7 @@ object DatabaseModule {
     @Singleton
     fun provideMontraDatabase(@ApplicationContext context: Context): MontraDatabase =
         Room.databaseBuilder(context, MontraDatabase::class.java, "montra.db")
+            .addMigrations(MontraDatabase.MIGRATION_1_2, MontraDatabase.MIGRATION_2_3)
             .fallbackToDestructiveMigrationOnDowngrade()
             .build()
 
@@ -49,6 +48,4 @@ abstract class RepositoryBindingsModule {
     @Binds @Singleton abstract fun bindAchievementRepo(impl: AchievementRepositoryImpl): AchievementRepository
     @Binds @Singleton abstract fun bindMantraRepo(impl: MantraRepositoryImpl): MantraRepository
     @Binds @Singleton abstract fun bindSettingsRepo(impl: SettingsRepositoryImpl): SettingsRepository
-    @Binds @Singleton abstract fun bindBackupRepo(impl: LocalBackupManager): BackupRepository
-    @Binds @Singleton abstract fun bindCloudBackupRepo(impl: NoOpCloudBackupRepository): CloudBackupRepository
 }

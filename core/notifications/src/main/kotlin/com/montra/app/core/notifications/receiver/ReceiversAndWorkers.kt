@@ -44,7 +44,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                     if (settings.morningMantraEnabled) {
                         val mantra = mantraRepository.observeActiveHomeMantra().firstOrNull()
                         if (mantra != null) {
-                            notificationHelper.showMorningMantraNotification(mantra.text)
+                            notificationHelper.showMorningMantraNotification(mantra.text, settings.languageTag)
                         }
                         reminderScheduler.scheduleMorningMantra(settings)
                     }
@@ -63,7 +63,8 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                         habit = habit,
                         reminderId = reminderId,
                         requestCode = requestCode,
-                        mantraText = linkedMantra?.text
+                        mantraText = linkedMantra?.text,
+                        languageTag = settings.languageTag
                     )
                 }
 

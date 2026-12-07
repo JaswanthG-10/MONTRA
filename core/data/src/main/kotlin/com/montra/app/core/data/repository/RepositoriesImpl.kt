@@ -340,4 +340,17 @@ class SettingsRepositoryImpl @Inject constructor(
         val current = getSettings()
         db.userSettingsDao().upsertSettings(transform(current).toEntity())
     }
+
+    override suspend fun deleteAllUserData() {
+        db.withTransaction {
+            db.reminderDao().deleteAllReminders()
+            db.focusSessionDao().deleteAllSessions()
+            db.habitDao().deleteAllHabits()
+            db.challengeDao().deleteAllProgress()
+            db.taskDao().deleteAllTasks()
+            db.mantraDao().deleteAllCustomMantras()
+            db.achievementDao().resetAll()
+            db.userSettingsDao().upsertSettings(UserSettingsEntity(hasCompletedOnboarding = false))
+        }
+    }
 }

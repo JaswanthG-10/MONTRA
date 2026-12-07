@@ -24,7 +24,6 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:notifications"))
-    implementation(project(":core:billing"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

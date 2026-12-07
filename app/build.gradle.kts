@@ -53,7 +53,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
     implementation(project(":core:notifications"))
-    implementation(project(":core:billing"))
 
     implementation(project(":feature:today"))
     implementation(project(":feature:habits"))

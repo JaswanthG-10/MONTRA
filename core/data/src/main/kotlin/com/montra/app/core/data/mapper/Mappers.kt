@@ -140,7 +140,6 @@ fun ChallengeEntity.toDomain() = Challenge(
     subtitle = subtitle,
     categorySlug = categorySlug,
     badgeIconKey = badgeIconKey,
-    isPremium = isPremium,
     totalDays = totalDays,
     sortOrder = sortOrder
 )
@@ -249,7 +248,11 @@ fun UserSettingsEntity.toDomain() = UserSettings(
     hapticsEnabled = hapticsEnabled,
     celebrationsEnabled = celebrationsEnabled,
     hasCompletedOnboarding = hasCompletedOnboarding,
-    lastLocalBackupMs = lastLocalBackupMs
+    displayName = displayName,
+    profileTagline = profileTagline,
+    avatarKey = avatarKey,
+    pinCode = pinCode,
+    appLockEnabled = appLockEnabled
 )
 
 fun UserSettings.toEntity() = UserSettingsEntity(
@@ -266,5 +269,9 @@ fun UserSettings.toEntity() = UserSettingsEntity(
     hapticsEnabled = hapticsEnabled,
     celebrationsEnabled = celebrationsEnabled,
     hasCompletedOnboarding = hasCompletedOnboarding,
-    lastLocalBackupMs = lastLocalBackupMs
+    displayName = displayName,
+    profileTagline = profileTagline,
+    avatarKey = avatarKey,
+    pinCode = pinCode,
+    appLockEnabled = appLockEnabled
 )

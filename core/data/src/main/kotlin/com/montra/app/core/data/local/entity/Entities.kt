@@ -141,7 +141,6 @@ data class ChallengeEntity(
     val subtitle: String,
     @ColumnInfo(name = "category_slug") val categorySlug: String,
     @ColumnInfo(name = "badge_icon_key") val badgeIconKey: String,
-    @ColumnInfo(name = "is_premium") val isPremium: Boolean,
     @ColumnInfo(name = "total_days") val totalDays: Int = 30,
     @ColumnInfo(name = "sort_order") val sortOrder: Int
 )
@@ -291,7 +290,7 @@ data class MantraEntity(
 @Entity(tableName = "user_settings")
 data class UserSettingsEntity(
     @PrimaryKey val id: Int = 1,
-    @ColumnInfo(name = "theme_mode") val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    @ColumnInfo(name = "theme_mode") val themeMode: ThemeMode = ThemeMode.LIGHT,
     @ColumnInfo(name = "accent_key") val accentKey: String = "eucalyptus",
     @ColumnInfo(name = "first_day_of_week") val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     @ColumnInfo(name = "language_tag") val languageTag: String = "en",
@@ -303,5 +302,9 @@ data class UserSettingsEntity(
     @ColumnInfo(name = "haptics_enabled") val hapticsEnabled: Boolean = true,
     @ColumnInfo(name = "celebrations_enabled") val celebrationsEnabled: Boolean = true,
     @ColumnInfo(name = "has_completed_onboarding") val hasCompletedOnboarding: Boolean = false,
-    @ColumnInfo(name = "last_local_backup_ms") val lastLocalBackupMs: Long? = null
+    @ColumnInfo(name = "display_name") val displayName: String = "Friend",
+    @ColumnInfo(name = "profile_tagline") val profileTagline: String = "Build better habits",
+    @ColumnInfo(name = "avatar_key") val avatarKey: String = "sprout",
+    @ColumnInfo(name = "pin_code") val pinCode: String? = null,
+    @ColumnInfo(name = "app_lock_enabled") val appLockEnabled: Boolean = false
 )

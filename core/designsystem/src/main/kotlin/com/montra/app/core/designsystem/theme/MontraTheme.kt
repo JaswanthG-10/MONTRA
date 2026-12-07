@@ -1,6 +1,5 @@
 package com.montra.app.core.designsystem.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -12,25 +11,38 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-val MontraDisplayFont = FontFamily.SansSerif
+val MontraEditorialSerif = FontFamily.Serif
 val MontraBodyFont = FontFamily.SansSerif
 
 val MontraTypography = Typography(
     displaySmall = TextStyle(
-        fontFamily = MontraDisplayFont,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = MontraEditorialSerif,
+        fontWeight = FontWeight.Medium,
         fontSize = 30.sp,
         lineHeight = 36.sp,
-        letterSpacing = (-0.3).sp
+        letterSpacing = (-0.2).sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = MontraEditorialSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.1).sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = MontraDisplayFont,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = MontraEditorialSerif,
+        fontWeight = FontWeight.Medium,
         fontSize = 22.sp,
         lineHeight = 28.sp
     ),
+    titleLarge = TextStyle(
+        fontFamily = MontraEditorialSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 19.sp,
+        lineHeight = 25.sp
+    ),
     titleMedium = TextStyle(
-        fontFamily = MontraDisplayFont,
+        fontFamily = MontraBodyFont,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 22.sp
@@ -38,24 +50,30 @@ val MontraTypography = Typography(
     bodyLarge = TextStyle(
         fontFamily = MontraBodyFont,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp
+        fontSize = 15.sp,
+        lineHeight = 22.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = MontraBodyFont,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp
+        fontSize = 13.sp,
+        lineHeight = 19.sp
     ),
     labelLarge = TextStyle(
         fontFamily = MontraBodyFont,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
-    labelSmall = TextStyle(
+    labelMedium = TextStyle(
         fontFamily = MontraBodyFont,
         fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = MontraBodyFont,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.4.sp
@@ -63,16 +81,16 @@ val MontraTypography = Typography(
 )
 
 val TabularTimerStyle = TextStyle(
-    fontFamily = MontraDisplayFont,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 44.sp,
-    lineHeight = 52.sp,
+    fontFamily = MontraBodyFont,
+    fontWeight = FontWeight.Bold,
+    fontSize = 40.sp,
+    lineHeight = 46.sp,
     fontFeatureSettings = "tnum"
 )
 
 @Composable
 fun MontraTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     accentKey: String = "eucalyptus",
     content: @Composable () -> Unit
 ) {
@@ -83,16 +101,17 @@ fun MontraTheme(
             onPrimary = MontraColors.ObsidianBackground,
             primaryContainer = Color(0xFF243B32),
             onPrimaryContainer = MontraColors.MistPrimary,
-            secondary = MontraColors.Terracotta,
-            secondaryContainer = Color(0xFF2A3530),
+            secondary = MontraColors.SageMuted,
+            secondaryContainer = Color(0xFF28362F),
             onSecondaryContainer = MontraColors.MistPrimary,
+            tertiary = MontraColors.HoneyGold,
             background = MontraColors.ObsidianBackground,
             onBackground = MontraColors.MistPrimary,
             surface = MontraColors.ObsidianSurface,
             onSurface = MontraColors.MistPrimary,
             surfaceVariant = MontraColors.ObsidianSurfaceVariant,
             onSurfaceVariant = MontraColors.MistSecondary,
-            surfaceContainer = Color(0xFF1E2622),
+            surfaceContainer = Color(0xFF1E2722),
             surfaceContainerLow = MontraColors.ObsidianSurface,
             surfaceContainerHigh = MontraColors.ObsidianSurfaceVariant,
             outline = MontraColors.OutlineDark
@@ -101,21 +120,22 @@ fun MontraTheme(
         lightColorScheme(
             primary = accent.primaryLight,
             onPrimary = Color.White,
-            primaryContainer = Color(0xFFE0ECE7),
+            primaryContainer = MontraColors.SageWash,
             onPrimaryContainer = MontraColors.InkPrimary,
-            secondary = MontraColors.Terracotta,
-            secondaryContainer = Color(0xFFE7EDE9),
+            secondary = MontraColors.SageMuted,
+            secondaryContainer = MontraColors.WarmBeige,
             onSecondaryContainer = MontraColors.InkPrimary,
-            background = MontraColors.LinenBackground,
+            tertiary = MontraColors.HoneyGold,
+            background = MontraColors.IvoryCanvas,
             onBackground = MontraColors.InkPrimary,
-            surface = MontraColors.LinenSurface,
+            surface = MontraColors.CardWhite,
             onSurface = MontraColors.InkPrimary,
-            surfaceVariant = MontraColors.LinenSurfaceVariant,
+            surfaceVariant = MontraColors.WarmBeige,
             onSurfaceVariant = MontraColors.InkSecondary,
-            surfaceContainer = Color(0xFFF3EFE8),
-            surfaceContainerLow = MontraColors.LinenSurface,
-            surfaceContainerHigh = MontraColors.LinenSurfaceVariant,
-            outline = MontraColors.OutlineLight
+            surfaceContainer = MontraColors.CreamSurface,
+            surfaceContainerLow = MontraColors.CardWhite,
+            surfaceContainerHigh = MontraColors.WarmBeige,
+            outline = MontraColors.WarmSandBorder
         )
     }
 

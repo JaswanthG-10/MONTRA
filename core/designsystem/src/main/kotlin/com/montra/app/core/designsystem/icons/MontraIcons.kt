@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.montra.app.core.designsystem.theme.MontraColors
 
 data class MontraIconOption(
     val key: String,
@@ -50,30 +51,71 @@ object MontraIcons {
 }
 
 /**
- * Original Montra "Horizon Pebble" brand mark rendered natively via Compose Canvas.
+ * Botanical double-leaf brand mark matching the Montra header emblem.
+ */
+@Composable
+fun MontraLeafMark(
+    modifier: Modifier = Modifier,
+    size: Dp = 28.dp,
+    primaryLeaf: Color = MontraColors.ForestPrimary,
+    secondaryLeaf: Color = MontraColors.MintGradientStart
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+
+        // Left larger botanical leaf
+        val leftLeaf = Path().apply {
+            moveTo(w * 0.48f, h * 0.86f)
+            cubicTo(w * 0.10f, h * 0.72f, w * 0.08f, h * 0.24f, w * 0.42f, h * 0.14f)
+            cubicTo(w * 0.56f, h * 0.34f, w * 0.56f, h * 0.64f, w * 0.48f, h * 0.86f)
+            close()
+        }
+        drawPath(leftLeaf, color = primaryLeaf)
+
+        // Right secondary sprouting leaf
+        val rightLeaf = Path().apply {
+            moveTo(w * 0.52f, h * 0.86f)
+            cubicTo(w * 0.48f, h * 0.54f, w * 0.66f, h * 0.30f, w * 0.90f, h * 0.32f)
+            cubicTo(w * 0.88f, h * 0.64f, w * 0.70f, h * 0.82f, w * 0.52f, h * 0.86f)
+            close()
+        }
+        drawPath(rightLeaf, color = secondaryLeaf)
+
+        // Subtle leaf midrib vein
+        drawLine(
+            color = Color.White.copy(alpha = 0.55f),
+            start = Offset(w * 0.46f, h * 0.82f),
+            end = Offset(w * 0.36f, h * 0.32f),
+            strokeWidth = w * 0.045f,
+            cap = StrokeCap.Round
+        )
+    }
+}
+
+/**
+ * Original Montra "Horizon Pebble" mark preserved for Onboarding & splash emblems.
  */
 @Composable
 fun MontraHorizonMark(
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
-    primaryColor: Color = Color(0xFF3E7B67),
-    accentColor: Color = Color(0xFFC86D51)
+    primaryColor: Color = MontraColors.ForestPrimary,
+    accentColor: Color = MontraColors.HoneyGold
 ) {
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
         val stroke = Stroke(width = w * 0.10f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-        // Subtle horizon line
         drawLine(
-            color = primaryColor.copy(alpha = 0.35f),
+            color = primaryColor.copy(alpha = 0.30f),
             start = Offset(w * 0.12f, h * 0.80f),
             end = Offset(w * 0.88f, h * 0.80f),
             strokeWidth = w * 0.06f,
             cap = StrokeCap.Round
         )
 
-        // Continuous calm "M" arch
         val path = Path().apply {
             moveTo(w * 0.18f, h * 0.72f)
             lineTo(w * 0.18f, h * 0.38f)
@@ -83,7 +125,6 @@ fun MontraHorizonMark(
         }
         drawPath(path = path, color = primaryColor, style = stroke)
 
-        // Rising sun / intention dot cradled in the center
         drawCircle(
             color = accentColor,
             radius = w * 0.085f,

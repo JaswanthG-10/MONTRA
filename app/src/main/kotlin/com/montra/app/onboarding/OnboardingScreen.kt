@@ -5,63 +5,102 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.montra.app.core.designsystem.icons.MontraHorizonMark
+import com.montra.app.core.designsystem.components.MontraBotanicalBackdrop
+import com.montra.app.core.designsystem.components.MontraCard
+import com.montra.app.core.designsystem.components.SunriseHeroArtwork
+import com.montra.app.core.designsystem.icons.MontraLeafMark
 import com.montra.app.core.designsystem.theme.MontraSpacing
+import com.montra.app.core.ui.LocalStrings
 
 @Composable
-fun OnboardingScreen(onFinish: () -> Unit) {
+fun OnboardingScreen(onFinish: (String) -> Unit) {
+    val s = LocalStrings.current
     var page by remember { mutableIntStateOf(0) }
+    var name by remember { mutableStateOf("") }
     val notifLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { onFinish() }
+    ) { onFinish(name) }
 
-    Scaffold { innerPadding ->
+    MontraBotanicalBackdrop {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .padding(MontraSpacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onFinish) { Text("Skip") }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MontraLeafMark(size = 26.dp)
+                    Text(s.appName, style = MaterialTheme.typography.titleLarge)
+                }
+                TextButton(onClick = { onFinish(name) }) { Text(s.skip) }
             }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MontraSpacing.md)
             ) {
-                MontraHorizonMark(size = 84.dp)
+                SunriseHeroArtwork(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(170.dp)
+                )
+
                 when (page) {
                     0 -> {
-                        Text("Small promises, kept gently.", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                         Text(
-                            "Build steady routines, step away from habits that drain you, and anchor each day with a calm mantra.",
+                            s.onboardingHeadline,
+                            style = MaterialTheme.typography.displaySmall,
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            s.onboardingBody,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                     }
                     1 -> {
-                        Text("Offline-first & ad-free", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                         Text(
-                            "Your check-ins, focus timer sessions, and reflections stay private on your device with instant 1-tap tracking.",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            s.onboardingNameTitle,
+                            style = MaterialTheme.typography.headlineMedium,
                             textAlign = TextAlign.Center
                         )
+                        MontraCard {
+                            OutlinedTextField(
+                                value = name,
+                                onValueChange = { name = it.take(30) },
+                                label = { Text(s.onboardingNameQuestion) },
+                                placeholder = { Text(s.onboardingNamePlaceholder) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                     else -> {
-                        Text("Gentle reminders on your terms", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                         Text(
-                            "Enable notifications if you'd like morning mantra pings and habit reminders with Done, Skip, and Snooze actions.",
+                            s.onboardingNotifTitle,
+                            style = MaterialTheme.typography.headlineMedium,
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            s.onboardingNotifBody,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -77,11 +116,12 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 if (page < 2) {
                     Button(
                         onClick = { page++ },
+                        shape = RoundedCornerShape(MontraSpacing.pillCorner),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = MontraSpacing.minTouchTarget)
+                            .heightIn(min = 52.dp)
                     ) {
-                        Text("Continue")
+                        Text(s.continueBtn)
                     }
                 } else {
                     Button(
@@ -89,20 +129,21 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else {
-                                onFinish()
+                                onFinish(name)
                             }
                         },
+                        shape = RoundedCornerShape(MontraSpacing.pillCorner),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = MontraSpacing.minTouchTarget)
+                            .heightIn(min = 52.dp)
                     ) {
-                        Text("Enable Reminders & Start")
+                        Text(s.enableRemindersStartBtn)
                     }
                     TextButton(
-                        onClick = onFinish,
+                        onClick = { onFinish(name) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Not now")
+                        Text(s.notNowBtn)
                     }
                 }
             }

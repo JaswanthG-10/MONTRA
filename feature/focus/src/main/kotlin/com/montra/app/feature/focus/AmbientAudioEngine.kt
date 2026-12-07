@@ -7,13 +7,13 @@ import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
 
-enum class AmbientSound(val label: String, val isPremium: Boolean) {
-    NONE("Silent", false),
-    RAIN("Soft Rain", false),
-    WHITE_NOISE("White Noise", false),
-    OCEAN("Ocean Waves", true),
-    FOREST("Forest Breeze", true),
-    BROWN_NOISE("Brown Noise", true)
+enum class AmbientSound(val label: String) {
+    NONE("Silent"),
+    RAIN("Soft Rain"),
+    WHITE_NOISE("White Noise"),
+    OCEAN("Ocean Waves"),
+    FOREST("Forest Breeze"),
+    BROWN_NOISE("Brown Noise")
 }
 
 /**

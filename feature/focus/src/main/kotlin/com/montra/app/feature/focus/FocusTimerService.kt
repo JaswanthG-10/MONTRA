@@ -6,7 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import com.montra.app.core.domain.i18n.MontraI18n
 import com.montra.app.core.notifications.NotificationChannels
+import java.util.Locale
 
 class FocusTimerService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
@@ -18,11 +20,12 @@ class FocusTimerService : Service() {
             return START_NOT_STICKY
         }
 
-        NotificationChannels.ensureCreated(this)
-        val label = intent?.getStringExtra(EXTRA_LABEL) ?: "Focus session in progress"
+        val strings = MontraI18n.forTag(Locale.getDefault().language)
+        NotificationChannels.ensureCreated(this, strings.language.tag)
+        val label = intent?.getStringExtra(EXTRA_LABEL) ?: strings.focusSessionInProgress
         val notification: Notification = NotificationCompat.Builder(this, NotificationChannels.FOCUS_TIMER)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Montra Focus")
+            .setContentTitle(strings.focusForegroundTitle)
             .setContentText(label)
             .setOngoing(true)
             .build()

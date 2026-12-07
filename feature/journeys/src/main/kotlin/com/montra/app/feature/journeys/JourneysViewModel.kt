@@ -4,9 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.montra.app.core.domain.model.*
 import com.montra.app.core.domain.repository.AchievementRepository
-import com.montra.app.core.domain.repository.BillingRepository
 import com.montra.app.core.domain.repository.ChallengeRepository
-import com.montra.app.core.domain.repository.PremiumEntitlement
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -15,8 +13,7 @@ import javax.inject.Inject
 
 data class JourneysUiState(
     val challenges: List<Challenge> = emptyList(),
-    val progressById: Map<String, ChallengeProgress> = emptyMap(),
-    val isPremium: Boolean = false
+    val progressById: Map<String, ChallengeProgress> = emptyMap()
 )
 
 data class JourneyDetailUiState(
@@ -30,19 +27,16 @@ data class JourneyDetailUiState(
 @HiltViewModel
 class JourneysViewModel @Inject constructor(
     private val challengeRepository: ChallengeRepository,
-    private val achievementRepository: AchievementRepository,
-    billingRepository: BillingRepository
+    private val achievementRepository: AchievementRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<JourneysUiState> = combine(
         challengeRepository.observeChallenges(),
-        challengeRepository.observeAllProgress(),
-        billingRepository.entitlement
-    ) { challenges, progress, entitlement ->
+        challengeRepository.observeAllProgress()
+    ) { challenges, progress ->
         JourneysUiState(
             challenges = challenges,
-            progressById = progress.associateBy { it.challengeId },
-            isPremium = entitlement is PremiumEntitlement.Premium
+            progressById = progress.associateBy { it.challengeId }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), JourneysUiState())
 

@@ -28,7 +28,6 @@ include(":core:domain")
 include(":core:data")
 include(":core:ui")
 include(":core:notifications")
-include(":core:billing")
 
 include(":feature:today")
 include(":feature:habits")

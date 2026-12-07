@@ -1,17 +1,36 @@
 package com.montra.app.navigation
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import androidx.navigation.toRoute
+import com.montra.app.core.designsystem.theme.MontraColors
+import com.montra.app.core.designsystem.theme.MontraSpacing
+import com.montra.app.core.ui.LocalStrings
 import com.montra.app.feature.focus.FocusScreen
 import com.montra.app.feature.habits.HabitDetailScreen
 import com.montra.app.feature.habits.HabitEditorScreen
@@ -24,33 +43,40 @@ import com.montra.app.feature.stats.StatsScreen
 import com.montra.app.feature.tasks.TasksScreen
 import com.montra.app.feature.today.TodayScreen
 import com.montra.app.onboarding.OnboardingScreen
-import com.montra.app.onboarding.PaywallScreen
 import com.montra.app.onboarding.PrivacyPolicyScreen
 
-private data class TopTab(
+private data class NavSlot(
     val label: String,
     val icon: ImageVector,
     val route: Any
 )
 
-private val topTabs = listOf(
-    TopTab("Today", Icons.Rounded.Today, TodayRoute),
-    TopTab("Journeys", Icons.Rounded.Explore, JourneysRoute),
-    TopTab("Focus", Icons.Rounded.Timer, FocusRoute()),
-    TopTab("Tasks", Icons.Rounded.CheckBox, TasksRoute),
-    TopTab("Stats", Icons.Rounded.BarChart, StatsRoute)
-)
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MontraNavHost(
     hasCompletedOnboarding: Boolean,
-    onCompleteOnboarding: () -> Unit
+    onCompleteOnboarding: (String) -> Unit
 ) {
+    val s = LocalStrings.current
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDest = backStackEntry?.destination
+    var showQuickAddSheet by remember { mutableStateOf(false) }
 
-    val showBottomBar = currentDest != null && (
+    val leftTabs = remember(s) {
+        listOf(
+            NavSlot(s.navHome, Icons.Rounded.Home, TodayRoute),
+            NavSlot(s.navJourneys, Icons.Rounded.Explore, JourneysRoute)
+        )
+    }
+    val rightTabs = remember(s) {
+        listOf(
+            NavSlot(s.navFocus, Icons.Rounded.Timer, FocusRoute()),
+            NavSlot(s.navStats, Icons.Rounded.BarChart, StatsRoute)
+        )
+    }
+
+    val showChrome = currentDest != null && (
         currentDest.hasRoute<TodayRoute>() ||
             currentDest.hasRoute<JourneysRoute>() ||
             currentDest.hasRoute<FocusRoute>() ||
@@ -58,140 +84,354 @@ fun MontraNavHost(
             currentDest.hasRoute<StatsRoute>()
         )
 
-    Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
-                NavigationBar {
-                    topTabs.forEach { tab ->
-                        val selected = when (tab.route) {
-                            is TodayRoute -> currentDest?.hasRoute<TodayRoute>() == true
-                            is JourneysRoute -> currentDest?.hasRoute<JourneysRoute>() == true
-                            is FocusRoute -> currentDest?.hasRoute<FocusRoute>() == true
-                            is TasksRoute -> currentDest?.hasRoute<TasksRoute>() == true
-                            is StatsRoute -> currentDest?.hasRoute<StatsRoute>() == true
-                            else -> false
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 640.dp
+
+        Row(modifier = Modifier.fillMaxSize()) {
+            if (showChrome && useRail) {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    header = {
+                        FloatingActionButton(
+                            onClick = { showQuickAddSheet = true },
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            shape = CircleShape
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = s.quickAddDesc)
                         }
-                        NavigationBarItem(
+                    }
+                ) {
+                    (leftTabs + rightTabs).forEach { tab ->
+                        val selected = isTabSelected(currentDest, tab.route)
+                        NavigationRailItem(
                             selected = selected,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                            onClick = { navigateTab(navController, tab.route) },
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
                             label = { Text(tab.label) }
                         )
                     }
                 }
             }
+
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                NavHost(
+                    navController = navController,
+                    startDestination = if (hasCompletedOnboarding) TodayRoute else OnboardingRoute,
+                    enterTransition = { fadeIn(animationSpec = tween(220)) },
+                    exitTransition = { fadeOut(animationSpec = tween(180)) },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                ) {
+                    composable<OnboardingRoute> {
+                        OnboardingScreen(
+                            onFinish = { name ->
+                                onCompleteOnboarding(name)
+                                navController.navigate(TodayRoute) {
+                                    popUpTo<OnboardingRoute> { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+                    composable<TodayRoute> {
+                        TodayScreen(
+                            onAddHabit = { navController.navigate(PresetLibraryRoute) },
+                            onEditHabit = { id -> navController.navigate(HabitEditorRoute(habitId = id)) },
+                            onOpenHabitDetail = { id -> navController.navigate(HabitDetailRoute(id)) },
+                            onLaunchTimerForHabit = { id ->
+                                navigateTab(navController, FocusRoute(habitId = if (id > 0L) id else null))
+                            },
+                            onOpenMantraHub = { navController.navigate(MantraHubRoute) },
+                            onOpenTasks = { navController.navigate(TasksRoute) },
+                            onOpenStats = { navigateTab(navController, StatsRoute) },
+                            onOpenJourneys = { navigateTab(navController, JourneysRoute) },
+                            onOpenProfile = { navController.navigate(SettingsRoute) }
+                        )
+                    }
+                    composable<JourneysRoute> {
+                        JourneysScreen(
+                            onOpenJourney = { id -> navController.navigate(JourneyDetailRoute(id)) }
+                        )
+                    }
+                    composable<FocusRoute> { entry ->
+                        val args = entry.toRoute<FocusRoute>()
+                        FocusScreen(initialHabitId = args.habitId)
+                    }
+                    composable<TasksRoute> { TasksScreen() }
+                    composable<StatsRoute> {
+                        StatsScreen(
+                            onOpenHabitDetail = { id -> navController.navigate(HabitDetailRoute(id)) },
+                            onOpenSettings = { navController.navigate(SettingsRoute) }
+                        )
+                    }
+                    composable<PresetLibraryRoute> {
+                        PresetLibraryScreen(
+                            onBack = { navController.popBackStack() },
+                            onCreateCustom = { navController.navigate(HabitEditorRoute()) },
+                            onCustomizePreset = { presetId -> navController.navigate(HabitEditorRoute(presetId = presetId)) },
+                            onPresetQuickAdded = { navController.popBackStack(TodayRoute, inclusive = false) }
+                        )
+                    }
+                    composable<HabitEditorRoute> { entry ->
+                        val args = entry.toRoute<HabitEditorRoute>()
+                        HabitEditorScreen(
+                            habitId = args.habitId,
+                            presetId = args.presetId,
+                            onBack = { navController.popBackStack() },
+                            onSaved = { navController.popBackStack(TodayRoute, inclusive = false) }
+                        )
+                    }
+                    composable<HabitDetailRoute> { entry ->
+                        val args = entry.toRoute<HabitDetailRoute>()
+                        HabitDetailScreen(
+                            habitId = args.habitId,
+                            onBack = { navController.popBackStack() },
+                            onEdit = { id -> navController.navigate(HabitEditorRoute(habitId = id)) }
+                        )
+                    }
+                    composable<JourneyDetailRoute> { entry ->
+                        val args = entry.toRoute<JourneyDetailRoute>()
+                        JourneyDetailScreen(
+                            challengeId = args.challengeId,
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable<MantraHubRoute> {
+                        MantraHubScreen(onBack = { navController.popBackStack() })
+                    }
+                    composable<SettingsRoute> {
+                        SettingsScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenPrivacyPolicy = { navController.navigate(PrivacyPolicyRoute) },
+                            onOpenStats = { navigateTab(navController, StatsRoute) },
+                            onDeletedAllData = {
+                                navController.navigate(OnboardingRoute) {
+                                    popUpTo(0) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+                    composable<PrivacyPolicyRoute> {
+                        PrivacyPolicyScreen(onBack = { navController.popBackStack() })
+                    }
+                }
+
+                if (showChrome && !useRail) {
+                    MontraBottomBarWithCenterAdd(
+                        currentDest = currentDest,
+                        leftTabs = leftTabs,
+                        rightTabs = rightTabs,
+                        quickAddDescription = s.quickAddDesc,
+                        onSelectTab = { route -> navigateTab(navController, route) },
+                        onCenterAdd = { showQuickAddSheet = true },
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    )
+                }
+            }
         }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = if (hasCompletedOnboarding) TodayRoute else OnboardingRoute,
-            modifier = Modifier.padding(innerPadding)
+    }
+
+    if (showQuickAddSheet) {
+        ModalBottomSheet(onDismissRequest = { showQuickAddSheet = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MontraSpacing.md, vertical = MontraSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(s.quickAddTitle, style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(4.dp))
+                QuickSheetItem(Icons.Rounded.Spa, s.addHabitFromPresets) {
+                    showQuickAddSheet = false
+                    navController.navigate(PresetLibraryRoute)
+                }
+                QuickSheetItem(Icons.Rounded.AddCircleOutline, s.createCustomHabit) {
+                    showQuickAddSheet = false
+                    navController.navigate(HabitEditorRoute())
+                }
+                QuickSheetItem(Icons.Rounded.CheckBox, s.openTasksAndTodos) {
+                    showQuickAddSheet = false
+                    navController.navigate(TasksRoute)
+                }
+                QuickSheetItem(Icons.Rounded.AutoAwesome, s.writeOrPickDailyMantra) {
+                    showQuickAddSheet = false
+                    navController.navigate(MantraHubRoute)
+                }
+                QuickSheetItem(Icons.Rounded.Timer, s.startFocusSession) {
+                    showQuickAddSheet = false
+                    navigateTab(navController, FocusRoute())
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MontraBottomBarWithCenterAdd(
+    currentDest: NavDestination?,
+    leftTabs: List<NavSlot>,
+    rightTabs: List<NavSlot>,
+    quickAddDescription: String,
+    onSelectTab: (Any) -> Unit,
+    onCenterAdd: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .wrapContentHeight()
+    ) {
+        val barShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 18.dp)
+                .shadow(
+                    elevation = 14.dp,
+                    shape = barShape,
+                    ambientColor = MontraColors.AmbientShadow,
+                    spotColor = MontraColors.AmbientShadow
+                ),
+            shape = barShape,
+            color = MaterialTheme.colorScheme.surface
         ) {
-            composable<OnboardingRoute> {
-                OnboardingScreen(
-                    onFinish = {
-                        onCompleteOnboarding()
-                        navController.navigate(TodayRoute) {
-                            popUpTo<OnboardingRoute> { inclusive = true }
-                        }
-                    }
-                )
-            }
-            composable<TodayRoute> {
-                TodayScreen(
-                    onAddHabit = { navController.navigate(PresetLibraryRoute) },
-                    onEditHabit = { id -> navController.navigate(HabitEditorRoute(habitId = id)) },
-                    onOpenHabitDetail = { id -> navController.navigate(HabitDetailRoute(id)) },
-                    onLaunchTimerForHabit = { id -> navController.navigate(FocusRoute(habitId = id)) },
-                    onOpenMantraHub = { navController.navigate(MantraHubRoute) },
-                    onOpenSettings = { navController.navigate(SettingsRoute) },
-                    onOpenPaywall = { src -> navController.navigate(PaywallRoute(src)) }
-                )
-            }
-            composable<JourneysRoute> {
-                JourneysScreen(
-                    onOpenJourney = { id -> navController.navigate(JourneyDetailRoute(id)) },
-                    onOpenPaywall = { src -> navController.navigate(PaywallRoute(src)) }
-                )
-            }
-            composable<FocusRoute> { entry ->
-                val args = entry.toRoute<FocusRoute>()
-                FocusScreen(
-                    initialHabitId = args.habitId,
-                    onOpenPaywall = { src -> navController.navigate(PaywallRoute(src)) }
-                )
-            }
-            composable<TasksRoute> { TasksScreen() }
-            composable<StatsRoute> {
-                StatsScreen(
-                    onOpenHabitDetail = { id -> navController.navigate(HabitDetailRoute(id)) },
-                    onOpenSettings = { navController.navigate(SettingsRoute) }
-                )
-            }
-            composable<PresetLibraryRoute> {
-                PresetLibraryScreen(
-                    onBack = { navController.popBackStack() },
-                    onCreateCustom = { navController.navigate(HabitEditorRoute()) },
-                    onCustomizePreset = { presetId -> navController.navigate(HabitEditorRoute(presetId = presetId)) },
-                    onPresetQuickAdded = { navController.popBackStack(TodayRoute, inclusive = false) }
-                )
-            }
-            composable<HabitEditorRoute> { entry ->
-                val args = entry.toRoute<HabitEditorRoute>()
-                HabitEditorScreen(
-                    habitId = args.habitId,
-                    presetId = args.presetId,
-                    onBack = { navController.popBackStack() },
-                    onSaved = { navController.popBackStack(TodayRoute, inclusive = false) }
-                )
-            }
-            composable<HabitDetailRoute> { entry ->
-                val args = entry.toRoute<HabitDetailRoute>()
-                HabitDetailScreen(
-                    habitId = args.habitId,
-                    onBack = { navController.popBackStack() },
-                    onEdit = { id -> navController.navigate(HabitEditorRoute(habitId = id)) }
-                )
-            }
-            composable<JourneyDetailRoute> { entry ->
-                val args = entry.toRoute<JourneyDetailRoute>()
-                JourneyDetailScreen(
-                    challengeId = args.challengeId,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable<MantraHubRoute> {
-                MantraHubScreen(onBack = { navController.popBackStack() })
-            }
-            composable<SettingsRoute> {
-                SettingsScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenPaywall = { src -> navController.navigate(PaywallRoute(src)) },
-                    onOpenPrivacyPolicy = { navController.navigate(PrivacyPolicyRoute) },
-                    onDeletedAllData = {
-                        navController.navigate(OnboardingRoute) {
-                            popUpTo(0) { inclusive = true }
-                        }
-                    }
-                )
-            }
-            composable<PaywallRoute> {
-                PaywallScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenPrivacyPolicy = { navController.navigate(PrivacyPolicyRoute) }
-                )
-            }
-            composable<PrivacyPolicyRoute> {
-                PrivacyPolicyScreen(onBack = { navController.popBackStack() })
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .height(64.dp)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceAround
+            ) {
+                leftTabs.forEach { slot ->
+                    BottomNavItem(
+                        slot = slot,
+                        selected = isTabSelected(currentDest, slot.route),
+                        onClick = { onSelectTab(slot.route) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Spacer(modifier = Modifier.width(68.dp))
+                rightTabs.forEach { slot ->
+                    BottomNavItem(
+                        slot = slot,
+                        selected = isTabSelected(currentDest, slot.route),
+                        onClick = { onSelectTab(slot.route) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
+
+        // Elevated Center "+" Action Button matching reference mockup
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .size(56.dp)
+                .shadow(10.dp, CircleShape, ambientColor = MontraColors.AmbientShadow, spotColor = MontraColors.AmbientShadow)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary)
+                .clickable(onClick = onCenterAdd)
+                .semantics { contentDescription = quickAddDescription },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Add,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun BottomNavItem(
+    slot: NavSlot,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = slot.icon,
+                contentDescription = slot.label,
+                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = slot.label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun QuickSheetItem(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 50.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        }
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+private fun isTabSelected(dest: NavDestination?, route: Any): Boolean = when (route) {
+    is TodayRoute -> dest?.hasRoute<TodayRoute>() == true
+    is JourneysRoute -> dest?.hasRoute<JourneysRoute>() == true
+    is FocusRoute -> dest?.hasRoute<FocusRoute>() == true
+    is TasksRoute -> dest?.hasRoute<TasksRoute>() == true
+    is StatsRoute -> dest?.hasRoute<StatsRoute>() == true
+    else -> false
+}
+
+private fun navigateTab(navController: NavHostController, route: Any) {
+    navController.navigate(route) {
+        popUpTo(navController.graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
     }
 }

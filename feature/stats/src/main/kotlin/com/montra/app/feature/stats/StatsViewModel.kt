@@ -9,7 +9,6 @@ import com.montra.app.core.domain.usecase.ComputeOverallStatsUseCase
 import com.montra.app.core.domain.usecase.OverallStatsSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -35,7 +34,6 @@ class StatsViewModel @Inject constructor(
     achievementRepository: AchievementRepository,
     focusRepository: FocusRepository,
     settingsRepository: SettingsRepository,
-    private val backupRepository: BackupRepository,
     private val computeOverallStats: ComputeOverallStatsUseCase
 ) : ViewModel() {
 
@@ -70,11 +68,4 @@ class StatsViewModel @Inject constructor(
             totalFocusMinutes = focusSeconds / 60L
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
-
-    fun buildExportPayload(isCsv: Boolean, onReady: (String) -> Unit) {
-        viewModelScope.launch {
-            val payload = if (isCsv) backupRepository.exportToCsv() else backupRepository.exportToJson()
-            onReady(payload)
-        }
-    }
 }

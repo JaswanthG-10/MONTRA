@@ -1,9 +1,11 @@
 package com.montra.app.feature.tasks
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -13,69 +15,114 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.montra.app.core.designsystem.components.BotanicalEmptyState
+import com.montra.app.core.designsystem.components.MontraBotanicalBackdrop
 import com.montra.app.core.designsystem.components.MontraCard
+import com.montra.app.core.designsystem.components.MontraPillChip
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.domain.model.TaskHorizon
 import com.montra.app.core.domain.model.TaskItem
 import com.montra.app.core.domain.model.TaskPriority
+import com.montra.app.core.ui.LocalStrings
 import java.time.LocalDate
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
     viewModel: TasksViewModel = hiltViewModel()
 ) {
+    val s = LocalStrings.current
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     var showEditor by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("Tasks") }) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showEditor = true }) {
-                Icon(Icons.Rounded.Add, contentDescription = "New task")
+    val visibleTasks = remember(tasks, query) {
+        if (query.isBlank()) tasks else tasks.filter { it.title.contains(query, ignoreCase = true) }
+    }
+
+    MontraBotanicalBackdrop {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MontraSpacing.md, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(s.tasksTitle, style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        s.tasksSubtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Row {
+                    IconButton(onClick = { showSearch = !showSearch }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Rounded.Search, contentDescription = s.searchTasksDesc)
+                    }
+                    IconButton(onClick = { showEditor = true }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Rounded.AddCircleOutline, contentDescription = s.newTaskDesc)
+                    }
+                }
             }
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            TabRow(selectedTabIndex = selectedTab.ordinal) {
+
+            if (showSearch) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(s.searchTasksPlaceholder) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = MontraSpacing.md, vertical = 4.dp)
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = MontraSpacing.md, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 TaskFilterTab.entries.forEach { tab ->
                     val label = when (tab) {
-                        TaskFilterTab.ONE_TIME -> "One-Time"
-                        TaskFilterTab.MONTHLY -> "Monthly"
-                        TaskFilterTab.YEARLY -> "Yearly"
-                        TaskFilterTab.ARCHIVE -> "Archive"
+                        TaskFilterTab.ONE_TIME -> s.filterToday
+                        TaskFilterTab.MONTHLY -> s.filterMonthly
+                        TaskFilterTab.YEARLY -> s.filterYearly
+                        TaskFilterTab.ARCHIVE -> s.filterArchive
                     }
-                    Tab(
+                    MontraPillChip(
+                        label = label,
                         selected = selectedTab == tab,
-                        onClick = { viewModel.selectTab(tab) },
-                        text = { Text(label) }
+                        onClick = { viewModel.selectTab(tab) }
                     )
                 }
             }
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(MontraSpacing.md),
+                contentPadding = PaddingValues(
+                    start = MontraSpacing.md,
+                    end = MontraSpacing.md,
+                    top = MontraSpacing.sm,
+                    bottom = 112.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(MontraSpacing.sm)
             ) {
-                if (tasks.isEmpty()) {
+                if (visibleTasks.isEmpty()) {
                     item {
-                        MontraCard {
-                            Text("No tasks here yet", style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                "Capture one-time tasks, monthly focus items, or yearly milestones.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        BotanicalEmptyState(
+                            title = s.noTasksTitle,
+                            subtitle = s.noTasksSubtitle,
+                            actionLabel = if (selectedTab == TaskFilterTab.ARCHIVE) null else s.addTaskBtn,
+                            onAction = { showEditor = true }
+                        )
                     }
                 } else {
-                    items(tasks, key = { it.id }) { task ->
+                    items(visibleTasks, key = { it.id }) { task ->
                         TaskCard(
                             task = task,
                             isArchive = selectedTab == TaskFilterTab.ARCHIVE,
@@ -114,6 +161,7 @@ private fun TaskCard(
     onToggleSubtask: (Long, Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
+    val s = LocalStrings.current
     MontraCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -123,9 +171,8 @@ private fun TaskCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(task.title, style = MaterialTheme.typography.titleMedium)
                 val meta = buildString {
-                    append(task.priority.name.lowercase().replaceFirstChar { it.uppercase() })
-                    append(" priority")
-                    task.dueLocalDate?.let { append(" · Due $it") }
+                    append(s.priorityFormat.format(s.priorityLabel(task.priority.name)))
+                    task.dueLocalDate?.let { append(" · ${s.dueDateFormat.format(it.toString())}") }
                 }
                 Text(
                     meta,
@@ -135,7 +182,7 @@ private fun TaskCard(
             }
             if (isArchive) {
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete archived task")
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = s.deleteTaskDesc)
                 }
             }
         }
@@ -163,6 +210,7 @@ private fun TaskEditorDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, TaskHorizon, TaskPriority, LocalDate?, List<String>) -> Unit
 ) {
+    val s = LocalStrings.current
     var title by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     var horizon by remember { mutableStateOf(initialHorizon) }
@@ -172,56 +220,62 @@ private fun TaskEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Task") },
+        title = { Text(s.newTask, style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Title") },
+                    label = { Text(s.titleLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     TaskHorizon.entries.forEach { h ->
                         FilterChip(
                             selected = horizon == h,
                             onClick = { horizon = h },
-                            label = { Text(h.name.replace("_", " ").lowercase().replaceFirstChar { it.uppercase() }) }
+                            label = { Text(s.taskHorizonLabel(h.name), maxLines = 1) }
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     TaskPriority.entries.forEach { p ->
                         FilterChip(
                             selected = priority == p,
                             onClick = { priority = p },
-                            label = { Text(p.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                            label = { Text(s.priorityLabel(p.name), maxLines = 1) }
                         )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = dueToday, onCheckedChange = { dueToday = it })
-                    Text("Set due date to today")
+                    Text(s.setDueDateToday)
                 }
                 OutlinedTextField(
                     value = subtasksRaw,
                     onValueChange = { subtasksRaw = it },
-                    label = { Text("Subtasks (one per line)") },
+                    label = { Text(s.subtasksLabel) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("Notes") },
+                    label = { Text(s.notesLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = {
                     onSave(
                         title,
@@ -233,10 +287,10 @@ private fun TaskEditorDialog(
                     )
                 },
                 enabled = title.isNotBlank()
-            ) { Text("Save") }
+            ) { Text(s.save) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(s.cancel) }
         }
     )
 }

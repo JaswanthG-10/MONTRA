@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import com.montra.app.core.domain.i18n.MontraI18n
 import com.montra.app.core.domain.model.Habit
 import com.montra.app.core.domain.model.Reminder
 import com.montra.app.core.domain.model.ReminderOwnerType
@@ -162,9 +163,16 @@ class ReminderScheduler @Inject constructor(
 class NotificationHelper @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
-    fun showHabitNotification(habit: Habit, reminderId: Long, requestCode: Int, mantraText: String?) {
+    fun showHabitNotification(
+        habit: Habit,
+        reminderId: Long,
+        requestCode: Int,
+        mantraText: String?,
+        languageTag: String = "en"
+    ) {
         if (!NotificationPermissionHelper.hasNotificationPermission(context)) return
-        NotificationChannels.ensureCreated(context)
+        NotificationChannels.ensureCreated(context, languageTag)
+        val strings = MontraI18n.forTag(languageTag)
 
         val todayStr = LocalDate.now().toString()
         val openAppIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
@@ -201,7 +209,7 @@ class NotificationHelper @Inject constructor(
 
         val body = buildString {
             if (habit.notes.isNotBlank()) append(habit.notes)
-            else append("Time for your scheduled check-in.")
+            else append(strings.notifHabitCheckinBody)
             if (!mantraText.isNullOrBlank()) {
                 append("\n“").append(mantraText).append("”")
             }
@@ -215,17 +223,18 @@ class NotificationHelper @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .apply { contentPi?.let { setContentIntent(it) } }
-            .addAction(0, "Done", donePi)
-            .addAction(0, "Skip", skipPi)
-            .addAction(0, "Snooze 15m", snoozePi)
+            .addAction(0, strings.notifActionDone, donePi)
+            .addAction(0, strings.notifActionSkip, skipPi)
+            .addAction(0, strings.notifActionSnooze, snoozePi)
             .build()
 
         context.getSystemService(NotificationManager::class.java)?.notify(requestCode, notification)
     }
 
-    fun showMorningMantraNotification(mantraText: String) {
+    fun showMorningMantraNotification(mantraText: String, languageTag: String = "en") {
         if (!NotificationPermissionHelper.hasNotificationPermission(context)) return
-        NotificationChannels.ensureCreated(context)
+        NotificationChannels.ensureCreated(context, languageTag)
+        val strings = MontraI18n.forTag(languageTag)
 
         val openAppIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentPi = openAppIntent?.let {
@@ -239,7 +248,7 @@ class NotificationHelper @Inject constructor(
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.MORNING_MANTRA)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Today's Montra Intention")
+            .setContentTitle(strings.notifMorningMantraTitle)
             .setContentText(mantraText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(mantraText))
             .setAutoCancel(true)

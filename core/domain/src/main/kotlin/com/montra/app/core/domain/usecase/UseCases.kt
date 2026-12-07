@@ -7,6 +7,11 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
+data class StatBarBucket(
+    val label: String,
+    val rate: Float
+)
+
 data class OverallStatsSummary(
     val dailyRate: Float,
     val weeklyRate: Float,
@@ -15,7 +20,10 @@ data class OverallStatsSummary(
     val bestDayRate: Float,
     val mostConsistentHabitName: String?,
     val mostConsistentHabitRate: Float,
-    val totalCheckIns: Int
+    val totalCheckIns: Int,
+    val weeklyBars: List<StatBarBucket> = emptyList(),
+    val monthlyBars: List<StatBarBucket> = emptyList(),
+    val yearlyBars: List<StatBarBucket> = emptyList()
 )
 
 class EvaluateAchievementsUseCase(
@@ -91,6 +99,28 @@ class ComputeOverallStatsUseCase {
             habit to result.completionRate
         }.maxByOrNull { it.second }
 
+        val weekStart = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(firstDayOfWeek))
+        val weeklyBars = (0L..6L).map { offset ->
+            val d = weekStart.plusDays(offset)
+            val label = d.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+            val rate = if (d.isAfter(today)) 0f else computeWindowRate(habits, logsByHabit, d, d)
+            StatBarBucket(label, rate)
+        }
+
+        val monthlyBars = (3L downTo 0L).map { w ->
+            val end = today.minusDays(w * 7)
+            val start = end.minusDays(6)
+            StatBarBucket("Wk ${4 - w}", computeWindowRate(habits, logsByHabit, start, end))
+        }
+
+        val yearlyBars = (5L downTo 0L).map { m ->
+            val monthDate = today.minusMonths(m)
+            val mStart = monthDate.withDayOfMonth(1)
+            val mEnd = if (m == 0L) today else monthDate.withDayOfMonth(monthDate.lengthOfMonth())
+            val label = monthDate.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+            StatBarBucket(label, computeWindowRate(habits, logsByHabit, mStart, mEnd))
+        }
+
         return OverallStatsSummary(
             dailyRate = dailyRate,
             weeklyRate = weeklyRate,
@@ -99,7 +129,10 @@ class ComputeOverallStatsUseCase {
             bestDayRate = bestDayRate,
             mostConsistentHabitName = topHabit?.first?.name,
             mostConsistentHabitRate = topHabit?.second ?: 0f,
-            totalCheckIns = logs.count { it.status == CompletionStatus.DONE }
+            totalCheckIns = logs.count { it.status == CompletionStatus.DONE },
+            weeklyBars = weeklyBars,
+            monthlyBars = monthlyBars,
+            yearlyBars = yearlyBars
         )
     }
 

@@ -84,7 +84,6 @@ data class Challenge(
     val subtitle: String,
     val categorySlug: String,
     val badgeIconKey: String,
-    val isPremium: Boolean,
     val totalDays: Int = 30,
     val sortOrder: Int
 )
@@ -169,7 +168,7 @@ data class Mantra(
 )
 
 data class UserSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val accentKey: String = "eucalyptus",
     val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     val languageTag: String = "en",
@@ -181,7 +180,11 @@ data class UserSettings(
     val hapticsEnabled: Boolean = true,
     val celebrationsEnabled: Boolean = true,
     val hasCompletedOnboarding: Boolean = false,
-    val lastLocalBackupMs: Long? = null
+    val displayName: String = "Friend",
+    val profileTagline: String = "Build better habits",
+    val avatarKey: String = "sprout",
+    val pinCode: String? = null,
+    val appLockEnabled: Boolean = false
 )
 
 data class PresetHabit(

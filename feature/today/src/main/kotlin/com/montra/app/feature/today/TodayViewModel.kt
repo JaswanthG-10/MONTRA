@@ -10,7 +10,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
@@ -23,18 +22,20 @@ data class TodayHabitItem(
 )
 
 data class TodayUiState(
+    val displayName: String = "Friend",
+    val avatarKey: String = "sprout",
     val selectedDate: LocalDate = LocalDate.now(),
     val today: LocalDate = LocalDate.now(),
     val weekDates: List<LocalDate> = emptyList(),
     val activeMantra: Mantra? = null,
     val groupedHabits: Map<TimeOfDayGroup, List<TodayHabitItem>> = emptyMap(),
+    val upcomingTasks: List<TaskItem> = emptyList(),
     val completedCount: Int = 0,
     val scheduledCount: Int = 0,
     val hapticsEnabled: Boolean = true,
     val celebrationsEnabled: Boolean = true,
     val celebrationTick: Int = 0,
     val reorderingGroup: TimeOfDayGroup? = null,
-    val isPremium: Boolean = false,
     val activeHabitCount: Int = 0
 ) {
     val completionFraction: Float
@@ -48,7 +49,7 @@ class TodayViewModel @Inject constructor(
     private val completionRepository: CompletionRepository,
     private val mantraRepository: MantraRepository,
     private val settingsRepository: SettingsRepository,
-    private val billingRepository: BillingRepository,
+    private val taskRepository: TaskRepository,
     private val challengeRepository: ChallengeRepository,
     private val focusRepository: FocusRepository,
     private val evaluateAchievements: EvaluateAchievementsUseCase
@@ -72,9 +73,9 @@ class TodayViewModel @Inject constructor(
         mantraRepository.observeActiveHomeMantra(),
         mantraRepository.observeAllMantras(),
         settingsRepository.observeSettings(),
-        billingRepository.entitlement,
         reorderingGroup,
-        celebrationTick
+        celebrationTick,
+        taskRepository.observeActiveTasks(TaskHorizon.ONE_TIME)
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val date = values[0] as LocalDate
@@ -84,9 +85,9 @@ class TodayViewModel @Inject constructor(
         val homeMantra = values[4] as Mantra?
         val allMantras = values[5] as List<Mantra>
         val settings = values[6] as UserSettings
-        val entitlement = values[7] as PremiumEntitlement
-        val reorderGrp = values[8] as TimeOfDayGroup?
-        val celeb = values[9] as Int
+        val reorderGrp = values[7] as TimeOfDayGroup?
+        val celeb = values[8] as Int
+        val activeTasks = values[9] as List<TaskItem>
 
         val today = LocalDate.now()
         val weekStart = date.with(TemporalAdjusters.previousOrSame(settings.firstDayOfWeek))
@@ -122,18 +123,20 @@ class TodayViewModel @Inject constructor(
         val completed = nonSkipped.count { it.log?.status == CompletionStatus.DONE }
 
         TodayUiState(
+            displayName = settings.displayName.ifBlank { "Friend" },
+            avatarKey = settings.avatarKey,
             selectedDate = date,
             today = today,
             weekDates = weekDates,
             activeMantra = homeMantra,
             groupedHabits = grouped,
+            upcomingTasks = activeTasks.filter { !it.isCompleted }.take(3),
             completedCount = completed,
             scheduledCount = nonSkipped.size,
             hapticsEnabled = settings.hapticsEnabled,
             celebrationsEnabled = settings.celebrationsEnabled,
             celebrationTick = celeb,
             reorderingGroup = reorderGrp,
-            isPremium = entitlement is PremiumEntitlement.Premium,
             activeHabitCount = habits.size
         )
     }.stateIn(
@@ -199,6 +202,12 @@ class TodayViewModel @Inject constructor(
             value = existing?.value ?: 0,
             note = note
         )
+    }
+
+    fun toggleTaskDone(taskId: Long) {
+        viewModelScope.launch {
+            taskRepository.setTaskCompleted(taskId, true)
+        }
     }
 
     fun toggleReorderMode(group: TimeOfDayGroup) {

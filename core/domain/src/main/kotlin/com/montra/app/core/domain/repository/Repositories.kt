@@ -82,32 +82,5 @@ interface SettingsRepository {
     fun observeSettings(): Flow<UserSettings>
     suspend fun getSettings(): UserSettings
     suspend fun updateSettings(transform: (UserSettings) -> UserSettings)
-}
-
-interface BackupRepository {
-    suspend fun exportToJson(): String
-    suspend fun exportToCsv(): String
-    suspend fun restoreFromJson(jsonPayload: String): Result<Unit>
     suspend fun deleteAllUserData()
-}
-
-/**
- * Clean Phase-2 cloud backup boundary.
- * MVP binds [NoOpCloudBackupRepository]; Phase 2 swaps in Firebase implementation.
- */
-interface CloudBackupRepository {
-    val isAvailable: Boolean
-    suspend fun uploadBackup(jsonPayload: String): Result<Unit>
-    suspend fun downloadLatestBackup(): Result<String?>
-}
-
-sealed interface PremiumEntitlement {
-    data object Free : PremiumEntitlement
-    data class Premium(val productId: String, val isLifetime: Boolean) : PremiumEntitlement
-}
-
-interface BillingRepository {
-    val entitlement: Flow<PremiumEntitlement>
-    val maxFreeActiveHabits: Int get() = 5
-    suspend fun refreshEntitlements()
 }

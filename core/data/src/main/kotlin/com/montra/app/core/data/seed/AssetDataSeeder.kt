@@ -20,7 +20,6 @@ data class ChallengeSeedFile(
     val subtitle: String,
     val categorySlug: String,
     val badgeIconKey: String,
-    val isPremium: Boolean,
     val sortOrder: Int,
     val days: List<ChallengeDaySeed>
 )
@@ -188,7 +187,6 @@ class AssetDataSeeder @Inject constructor(
                     subtitle = seed.subtitle,
                     categorySlug = seed.categorySlug,
                     badgeIconKey = seed.badgeIconKey,
-                    isPremium = seed.isPremium,
                     totalDays = seed.days.size,
                     sortOrder = seed.sortOrder
                 )

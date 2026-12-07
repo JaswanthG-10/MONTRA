@@ -11,6 +11,9 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.montra.app.core.domain.i18n.EnglishStrings
+import com.montra.app.core.domain.i18n.MontraI18n
+import com.montra.app.core.domain.i18n.MontraStrings
 
 object NotificationChannels {
     const val HABIT_REMINDERS = "montra_habit_reminders"
@@ -18,36 +21,37 @@ object NotificationChannels {
     const val MORNING_MANTRA = "montra_morning_mantra"
     const val FOCUS_TIMER = "montra_focus_timer"
 
-    fun ensureCreated(context: Context) {
+    fun ensureCreated(context: Context, languageTag: String = "en") {
+        val strings: MontraStrings = MontraI18n.forTag(languageTag)
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val channels = listOf(
             NotificationChannel(
                 HABIT_REMINDERS,
-                "Habit Reminders",
+                strings.channelHabitName,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Gentle reminders for your scheduled daily habits."
+                description = strings.channelHabitDesc
             },
             NotificationChannel(
                 TASK_REMINDERS,
-                "Task Reminders",
+                strings.channelTaskName,
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Reminders for one-time, monthly, and yearly tasks."
+                description = strings.channelTaskDesc
             },
             NotificationChannel(
                 MORNING_MANTRA,
-                "Morning Mantra",
+                strings.channelMantraName,
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Your daily morning intention and mantra."
+                description = strings.channelMantraDesc
             },
             NotificationChannel(
                 FOCUS_TIMER,
-                "Focus Timer",
+                strings.channelFocusName,
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Active focus countdown and stopwatch controls."
+                description = strings.channelFocusDesc
                 setShowBadge(false)
             }
         )

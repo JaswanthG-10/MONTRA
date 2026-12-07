@@ -23,7 +23,6 @@ data class FocusUiState(
     val habits: List<Habit> = emptyList(),
     val selectedSound: AmbientSound = AmbientSound.NONE,
     val soundVolume: Float = 0.55f,
-    val isPremium: Boolean = false,
     val lastLoggedBanner: String? = null
 ) {
     val displaySeconds: Int
@@ -35,8 +34,7 @@ class FocusViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val habitRepository: HabitRepository,
     private val completionRepository: CompletionRepository,
-    private val focusRepository: FocusRepository,
-    billingRepository: BillingRepository
+    private val focusRepository: FocusRepository
 ) : ViewModel() {
 
     private val audioEngine = AmbientAudioEngine()
@@ -46,13 +44,9 @@ class FocusViewModel @Inject constructor(
     private val _state = MutableStateFlow(FocusUiState())
     val uiState: StateFlow<FocusUiState> = combine(
         _state,
-        habitRepository.observeActiveHabits(),
-        billingRepository.entitlement
-    ) { s, habits, entitlement ->
-        s.copy(
-            habits = habits,
-            isPremium = entitlement is PremiumEntitlement.Premium
-        )
+        habitRepository.observeActiveHabits()
+    ) { s, habits ->
+        s.copy(habits = habits)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FocusUiState())
 
     fun selectInitialHabit(habitId: Long?) {

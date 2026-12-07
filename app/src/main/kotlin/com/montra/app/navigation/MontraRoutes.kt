@@ -15,5 +15,4 @@ import kotlinx.serialization.Serializable
 @Serializable data class JourneyDetailRoute(val challengeId: String)
 @Serializable data object MantraHubRoute
 @Serializable data object SettingsRoute
-@Serializable data class PaywallRoute(val source: String = "general")
 @Serializable data object PrivacyPolicyRoute
