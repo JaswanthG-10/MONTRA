@@ -50,6 +50,8 @@ fun PresetLibraryScreen(
     val s = LocalStrings.current
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val presets by viewModel.presets.collectAsStateWithLifecycle()
+    val activeHabitKeys by viewModel.activeHabitKeys.collectAsStateWithLifecycle()
+    val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
 
@@ -169,11 +171,23 @@ fun PresetLibraryScreen(
                                         maxLines = 1
                                     )
                                 }
+                                val isAlreadyAdded = (preset.name.trim().lowercase() to preset.timeOfDay) in activeHabitKeys
                                 FilledTonalButton(
                                     onClick = { viewModel.quickAddPreset(preset, onPresetQuickAdded) },
+                                    enabled = !isAlreadyAdded && !isSaving,
                                     shape = RoundedCornerShape(MontraSpacing.pillCorner)
                                 ) {
-                                    Text("+ ${s.add}")
+                                    if (isAlreadyAdded) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(s.addedLabel)
+                                    } else {
+                                        Text("+ ${s.add}")
+                                    }
                                 }
                             }
                         }
@@ -200,6 +214,7 @@ fun HabitEditorScreen(
     val s = LocalStrings.current
     val form by viewModel.editorForm.collectAsStateWithLifecycle()
     val mantras by viewModel.mantras.collectAsStateWithLifecycle()
+    val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     var showTimePicker by remember { mutableStateOf(false) }
 
     MontraBotanicalBackdrop {
@@ -222,7 +237,7 @@ fun HabitEditorScreen(
                 }
                 Button(
                     onClick = { viewModel.saveEditorHabit(onSaved) },
-                    enabled = form.name.isNotBlank(),
+                    enabled = form.name.isNotBlank() && !isSaving,
                     shape = RoundedCornerShape(MontraSpacing.pillCorner),
                     modifier = Modifier.padding(end = 8.dp)
                 ) {

@@ -20,6 +20,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
+import com.montra.app.core.designsystem.theme.MontraTextStyles
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -148,8 +151,8 @@ fun MontraProgressRing(
         }
         Text(
             text = percentageText,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurface
+            style = MontraTextStyles.progressRingPercent,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -164,25 +167,44 @@ data class ChartBarPoint(
 fun MontraGradientBarChart(
     points: List<ChartBarPoint>,
     modifier: Modifier = Modifier,
-    barHeight: Dp = 132.dp
+    barHeight: Dp = 128.dp
 ) {
     if (points.isEmpty()) return
     val defaultSelected = points.indices.maxByOrNull { points[it].fraction } ?: points.lastIndex
     var selectedIdx by remember(points) { mutableIntStateOf(defaultSelected) }
+    val dashedLineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
+        // Horizontal dashed reference line behind the upper quarter of the bars
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 34.dp)
+                .height(barHeight)
+        ) {
+            val guideY = size.height * 0.25f
+            drawLine(
+                color = dashedLineColor,
+                start = Offset(0f, guideY),
+                end = Offset(size.width, guideY),
+                strokeWidth = 2.5f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f), 0f)
+            )
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(barHeight + 36.dp),
+                .height(barHeight + 66.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
             points.forEachIndexed { idx, point ->
                 val isSelected = idx == selectedIdx
                 val animatedFraction by animateFloatAsState(
-                    targetValue = point.fraction.coerceIn(0.08f, 1f),
-                    animationSpec = tween(durationMillis = 380),
+                    targetValue = if (point.fraction <= 0.01f) 0.08f else point.fraction.coerceIn(0.14f, 1f),
+                    animationSpec = tween(durationMillis = 420),
                     label = "bar_$idx"
                 )
                 Column(
@@ -196,45 +218,80 @@ fun MontraGradientBarChart(
                     verticalArrangement = Arrangement.Bottom
                 ) {
                     if (isSelected) {
-                        Surface(
-                            color = MontraColors.BotanicalDeep,
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Text(
-                                text = "${point.percentage}%",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Surface(
+                                color = MontraColors.BotanicalDeep,
+                                shape = RoundedCornerShape(10.dp),
+                                shadowElevation = 2.dp
+                            ) {
+                                Text(
+                                    text = "${point.percentage}%",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                            Canvas(modifier = Modifier.size(width = 8.dp, height = 4.dp)) {
+                                val caret = Path().apply {
+                                    moveTo(0f, 0f)
+                                    lineTo(size.width, 0f)
+                                    lineTo(size.width / 2f, size.height)
+                                    close()
+                                }
+                                drawPath(caret, color = MontraColors.BotanicalDeep)
+                            }
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(4.dp))
                     } else {
-                        Spacer(Modifier.height(26.dp))
+                        Spacer(Modifier.height(30.dp))
                     }
 
                     Box(
                         modifier = Modifier
                             .width(20.dp)
-                            .height(barHeight * animatedFraction)
-                            .clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp, bottomStart = 4.dp, bottomEnd = 4.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = if (isSelected) {
-                                        listOf(MontraColors.ForestPrimary, MontraColors.MintGradientStart)
-                                    } else {
-                                        listOf(
-                                            MontraColors.MintGradientStart.copy(alpha = 0.85f),
-                                            MontraColors.MintGradientStart.copy(alpha = 0.35f)
-                                        )
-                                    }
+                            .height(barHeight),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(trackColor)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(barHeight * animatedFraction)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = when {
+                                            point.fraction <= 0.01f -> listOf(
+                                                MontraColors.MintGradientStart.copy(alpha = 0.35f),
+                                                MontraColors.MintGradientStart.copy(alpha = 0.20f)
+                                            )
+                                            isSelected -> listOf(
+                                                MontraColors.ForestPrimary,
+                                                MontraColors.MintGradientStart
+                                            )
+                                            else -> listOf(
+                                                MontraColors.ForestPrimary.copy(alpha = 0.85f),
+                                                MontraColors.MintGradientStart.copy(alpha = 0.50f)
+                                            )
+                                        }
+                                    )
                                 )
-                            )
-                    )
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = point.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
                 }
             }

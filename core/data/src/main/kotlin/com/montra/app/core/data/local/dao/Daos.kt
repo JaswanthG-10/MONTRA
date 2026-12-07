@@ -218,6 +218,9 @@ interface FocusSessionDao {
     @Insert
     suspend fun insertSession(session: FocusSessionEntity): Long
 
+    @Query("UPDATE focus_sessions SET habit_id = :toHabitId WHERE habit_id = :fromHabitId")
+    suspend fun reassignHabit(fromHabitId: Long, toHabitId: Long)
+
     @Query("DELETE FROM focus_sessions")
     suspend fun deleteAllSessions()
 }
@@ -274,6 +277,9 @@ interface MantraDao {
 
     @Query("DELETE FROM mantras WHERE is_custom = 1")
     suspend fun deleteAllCustomMantras()
+
+    @Query("UPDATE mantras SET linked_habit_id = :toHabitId WHERE linked_habit_id = :fromHabitId")
+    suspend fun reassignHabit(fromHabitId: Long, toHabitId: Long)
 }
 
 @Dao

@@ -30,6 +30,7 @@ import androidx.navigation.compose.*
 import androidx.navigation.toRoute
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
+import com.montra.app.core.designsystem.theme.MontraTextStyles
 import com.montra.app.core.ui.LocalStrings
 import com.montra.app.feature.focus.FocusScreen
 import com.montra.app.feature.habits.HabitDetailScreen
@@ -39,6 +40,7 @@ import com.montra.app.feature.journeys.JourneyDetailScreen
 import com.montra.app.feature.journeys.JourneysScreen
 import com.montra.app.feature.mantras.MantraHubScreen
 import com.montra.app.feature.settings.SettingsScreen
+import com.montra.app.feature.stats.AchievementsScreen
 import com.montra.app.feature.stats.StatsScreen
 import com.montra.app.feature.tasks.TasksScreen
 import com.montra.app.feature.today.TodayScreen
@@ -81,7 +83,8 @@ fun MontraNavHost(
             currentDest.hasRoute<JourneysRoute>() ||
             currentDest.hasRoute<FocusRoute>() ||
             currentDest.hasRoute<TasksRoute>() ||
-            currentDest.hasRoute<StatsRoute>()
+            currentDest.hasRoute<StatsRoute>() ||
+            currentDest.hasRoute<AchievementsRoute>()
         )
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -162,7 +165,14 @@ fun MontraNavHost(
                     composable<StatsRoute> {
                         StatsScreen(
                             onOpenHabitDetail = { id -> navController.navigate(HabitDetailRoute(id)) },
+                            onOpenAchievements = { navController.navigate(AchievementsRoute) },
                             onOpenSettings = { navController.navigate(SettingsRoute) }
+                        )
+                    }
+                    composable<AchievementsRoute> {
+                        AchievementsScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenHabitDetail = { id -> navController.navigate(HabitDetailRoute(id)) }
                         )
                     }
                     composable<PresetLibraryRoute> {
@@ -204,7 +214,7 @@ fun MontraNavHost(
                         SettingsScreen(
                             onBack = { navController.popBackStack() },
                             onOpenPrivacyPolicy = { navController.navigate(PrivacyPolicyRoute) },
-                            onOpenStats = { navigateTab(navController, StatsRoute) },
+                            onOpenStats = { navController.navigate(AchievementsRoute) },
                             onDeletedAllData = {
                                 navController.navigate(OnboardingRoute) {
                                     popUpTo(0) { inclusive = true }
@@ -301,8 +311,8 @@ private fun MontraBottomBarWithCenterAdd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .height(64.dp)
-                    .padding(horizontal = 8.dp),
+                    .heightIn(min = 66.dp)
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
@@ -314,7 +324,7 @@ private fun MontraBottomBarWithCenterAdd(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Spacer(modifier = Modifier.width(68.dp))
+                Spacer(modifier = Modifier.width(88.dp))
                 rightTabs.forEach { slot ->
                     BottomNavItem(
                         slot = slot,
@@ -357,17 +367,22 @@ private fun BottomNavItem(
 ) {
     Column(
         modifier = modifier
-            .fillMaxHeight()
+            .defaultMinSize(minHeight = 54.dp)
             .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
+            .padding(vertical = 4.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        val pillBg = if (selected) {
+            if (MaterialTheme.colorScheme.background == MontraColors.IvoryCanvas) MontraColors.ActiveNavPill
+            else MaterialTheme.colorScheme.primaryContainer
+        } else Color.Transparent
         Box(
             modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent),
+                .width(52.dp)
+                .height(32.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(pillBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -377,10 +392,12 @@ private fun BottomNavItem(
                 modifier = Modifier.size(22.dp)
             )
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(3.dp))
         Text(
             text = slot.label,
-            style = MaterialTheme.typography.labelSmall,
+            style = MontraTextStyles.bottomNavLabel.copy(
+                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium
+            ),
             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -422,7 +439,7 @@ private fun isTabSelected(dest: NavDestination?, route: Any): Boolean = when (ro
     is JourneysRoute -> dest?.hasRoute<JourneysRoute>() == true
     is FocusRoute -> dest?.hasRoute<FocusRoute>() == true
     is TasksRoute -> dest?.hasRoute<TasksRoute>() == true
-    is StatsRoute -> dest?.hasRoute<StatsRoute>() == true
+    is StatsRoute -> dest?.hasRoute<StatsRoute>() == true || dest?.hasRoute<AchievementsRoute>() == true
     else -> false
 }
 

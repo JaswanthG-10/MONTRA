@@ -5,10 +5,46 @@ set "ADB=%SDK%\platform-tools\adb.exe"
 set "EMU=%SDK%\emulator\emulator.exe"
 set "APK=%~dp0app\build\outputs\apk\debug\app-debug.apk"
 set "USER_INI=%USERPROFILE%\.android\avd\montra_pixel.avd\emulator-user.ini"
+set "AVD_DIR=%USERPROFILE%\.android\avd\montra_pixel.avd"
 
-echo Closing any existing emulator instance...
-"%ADB%" -s emulator-5554 emu kill >nul 2>&1
-timeout /t 2 /nobreak >nul
+if not exist "%ADB%" (
+    echo ERROR: adb.exe not found at "%ADB%"
+    pause
+    exit /b 1
+)
+if not exist "%APK%" (
+    echo ERROR: Debug APK not found at "%APK%"
+    echo Run: gradlew.bat :app:assembleDebug
+    pause
+    exit /b 1
+)
+
+"%ADB%" -s emulator-5554 get-state >nul 2>&1
+if "%ERRORLEVEL%"=="0" (
+    echo Montra emulator is already running. Reusing emulator-5554...
+    goto waitboot
+)
+
+echo Waiting for any previous emulator process to exit...
+set /a WAIT_COUNT=0
+:waitqemu
+tasklist /FI "IMAGENAME eq qemu-system-x86_64.exe" 2>nul | find /I "qemu-system-x86_64.exe" >nul
+if "%ERRORLEVEL%"=="0" (
+    set /a WAIT_COUNT+=1
+    if %WAIT_COUNT% GEQ 20 (
+        echo Closing lingering emulator process...
+        taskkill /F /IM qemu-system-x86_64.exe >nul 2>&1
+        timeout /t 2 /nobreak >nul
+        goto startemu
+    )
+    timeout /t 1 /nobreak >nul
+    goto waitqemu
+)
+
+:startemu
+if exist "%AVD_DIR%\*.lock" (
+    del /q "%AVD_DIR%\*.lock" >nul 2>&1
+)
 
 echo Ensuring emulator window fits on screen...
 > "%USER_INI%" (
@@ -20,22 +56,29 @@ echo Ensuring emulator window fits on screen...
 )
 
 echo Starting Montra emulator...
-start "" /B "%EMU%" -avd montra_pixel -no-skin -scale 0.28 >nul 2>&1
+start "Montra Emulator" "%EMU%" -avd montra_pixel -no-snapshot-save
 
 echo Waiting for Android to boot...
-"%ADB%" wait-for-device
+"%ADB%" -s emulator-5554 wait-for-device
+
 :waitboot
-for /f "delims=" %%i in ('"%ADB%" shell getprop sys.boot_completed 2^>nul') do set "BOOT=%%i"
+for /f "delims=" %%i in ('"%ADB%" -s emulator-5554 shell getprop sys.boot_completed 2^>nul') do set "BOOT=%%i"
 if not "%BOOT%"=="1" (
     timeout /t 2 /nobreak >nul
     goto waitboot
 )
 
-if exist "%APK%" (
-    echo Installing latest Montra APK...
-    "%ADB%" install -r "%APK%"
+"%ADB%" -s emulator-5554 shell input keyevent 82 >nul 2>&1
+
+echo Installing latest Montra APK...
+"%ADB%" -s emulator-5554 install -r "%APK%"
+if errorlevel 1 (
+    echo Failed to install APK.
+    pause
+    exit /b 1
 )
 
 echo Launching Montra...
-"%ADB%" shell am start -W -n com.montra.app/.MainActivity
+"%ADB%" -s emulator-5554 shell am force-stop com.montra.app >nul 2>&1
+"%ADB%" -s emulator-5554 shell am start -W -n com.montra.app/.MainActivity
 echo Montra is open on your emulator!

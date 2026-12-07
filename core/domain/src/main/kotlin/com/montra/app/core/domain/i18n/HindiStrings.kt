@@ -1,4 +1,4 @@
-﻿package com.montra.app.core.domain.i18n
+package com.montra.app.core.domain.i18n
 
 object HindiStrings : MontraStrings {
     override val language = MontraLanguage.HINDI
@@ -9,6 +9,7 @@ object HindiStrings : MontraStrings {
     override val done = "पूर्ण"
     override val clear = "साफ़ करें"
     override val add = "जोड़ें"
+    override val addedLabel = "जोड़ा गया"
     override val enable = "चालू करें"
     override val allow = "अनुमति दें"
     override val disable = "बंद करें"
@@ -78,6 +79,8 @@ object HindiStrings : MontraStrings {
     override val slipped = "चूक"
     override val pending = "बाक़ी"
     override val streakDaysFormat = "%d दिन स्ट्रीक"
+    override val streakOneDay = "1 दिन"
+    override val streakPluralDaysFormat = "%d दिन"
     override val toggleDone = "पूर्ण बदलें"
     override val skipTodayPreserve = "आज छोड़ें (स्ट्रीक सुरक्षित)"
     override val logSlip = "चूक दर्ज करें"
@@ -134,12 +137,21 @@ object HindiStrings : MontraStrings {
     override val totalDone = "कुल पूर्ण"
     override val heatmapTitle = "28-दिन कैलेंडर हीटमैप"
 
-    override val journeysTitle = "30-दिन की यात्राएँ"
-    override val journeysSubtitle = "तीन-चरणीय आदतें — सभी मुफ़्त"
+    override val journeysTitle = "यात्राएँ"
+    override val journeysSubtitle = "मार्गदर्शित आदतें. एक बेहतर आप."
+    override val yourGrowthPathLabel = "आपका विकास पथ"
+    override val heroGrowthHeading = "छोटे कदम.\nबड़े बदलाव."
+    override val heroGrowthDescription = "एक यात्रा चुनें और आज से ही बेहतर आदतें बनाना शुरू करें।"
+    override val durationDaysFormat = "%d दिन"
+    override val openFeaturedJourneyDesc = "प्रमुख यात्रा खोलें"
     override val activeJourneyLabel = "सक्रिय यात्रा"
     override val guidedProgramsLabel = "निर्देशित कार्यक्रम"
     override val dayOfFormat = "दिन %1\$d / %2\$d · %3\$d पूर्ण"
     override val stageDayFormat = "चरण %1\$d: %2\$s · दिन %3\$d"
+    override val stageBannerTitleFormat = "चरण %1\$d: %2\$s"
+    override val dayPillFormat = "दिन %d"
+    override val progressMapTitle = "30-दिन प्रगति मानचित्र"
+    override val progressDaysCountFormat = "%1\$d / %2\$d दिन"
     override val progressMapFormat = "30-दिन प्रगति (%d/30 दिन)"
     override val todaysJourneyTasks = "आज के यात्रा कार्य"
     override val dayCompletedBtnFormat = "दिन %d पूर्ण"
@@ -162,11 +174,27 @@ object HindiStrings : MontraStrings {
     override val pause = "रोकें"
     override val linkedHabitLabel = "जुड़ी आदत (मिनट अपने-आप दर्ज होंगे)"
     override val unlinked = "असंबद्ध"
-    override val offlineAmbientTitle = "ऑफ़लाइन परिवेश ध्वनियाँ"
+    override val offlineAmbientTitle = "ध्वनियाँ और परिवेश"
     override val offlineAmbientSubtitle = "सभी शांत ध्वनियाँ मुफ़्त और ऑफ़लाइन उपलब्ध हैं।"
     override val volumeFormat = "वॉल्यूम %d%%"
     override val focusForegroundTitle = "Montra फ़ोकस"
     override val focusSessionInProgress = "फ़ोकस सत्र जारी है"
+    override val focusTimeLabel = "फ़ोकस समय"
+    override val startFocusBtn = "फ़ोकस शुरू करें"
+    override val resumeFocusBtn = "जारी रखें"
+    override val resetTimerDesc = "टाइमर रीसेट करें"
+    override val stayFocusedLine = "एकाग्र रहें\nसफल बनें"
+    override val aCalmerYouLine = "एक शांत\nआप"
+    override val selectDurationTitle = "अवधि चुनें"
+    override val soundsAndAmbientTitle = "ध्वनियाँ और परिवेश"
+    override val countdownModeLabel = "काउंटडाउन"
+    override val stopwatchModeLabel = "स्टॉपवॉच"
+    override val focusPreferencesTitle = "फ़ोकस सेटिंग्स"
+    override val focusCompleteTitle = "फ़ोकस पूर्ण"
+    override val focusCompleteBodyFormat = "%dमि का फ़ोकस सत्र पूरा हुआ।"
+    override val focusCompleteHabitBodyFormat = "%1\$dमि का फ़ोकस सत्र · %2\$s में दर्ज हुआ।"
+    override val savedSessionBannerFormat = "%1\$dमि %2\$dसे फ़ोकस सत्र सहेजा गया।"
+    override val loggedHabitBannerFormat = "%1\$dमि %2\$s में दर्ज हुए।"
 
     override val tasksTitle = "कार्य"
     override val tasksSubtitle = "अपनी दिनचर्या व्यवस्थित करें"
@@ -203,7 +231,25 @@ object HindiStrings : MontraStrings {
     override val checkIns = "चेक-इन"
     override val totalRate = "कुल दर"
     override val focusHours = "फ़ोकस घंटे"
+    override val currentStreakLabel = "वर्तमान स्ट्रीक"
+    override val habitCompletionLabel = "आदत पूर्णता"
+    override val insightsTitle = "इनसाइट्स"
+    override val insightGreatConsistencyFormat = "इस अवधि में आपने %d%% आदतें पूरी कीं।"
+    override val insightBuildingMomentumFormat = "अब तक %d%% पूर्ण — धीरे-धीरे आगे बढ़ते रहें।"
+    override val insightBestDayFormat = "%1\$s आपका सबसे उत्पादक दिन रहा (%2\$d%%)।"
+    override val insightRoutineLeadFormat = "आपकी %1\$s दिनचर्या %2\$d%% निरंतरता के साथ आगे है।"
+    override val insightFocusHoursFormat = "आपने %1\$dघं %2\$dमि गहन फ़ोकस समय लॉग किया।"
+    override val insightEmptyTitle = "अपनी लय बनाएँ"
+    override val insightEmptySubtitle = "व्यक्तिगत इनसाइट्स देखने के लिए आदतें या फ़ोकस सत्र दर्ज करें।"
     override val achievementsTitle = "उपलब्धियाँ"
+    override val achievementsSubtitle = "आपके मील के पत्थर और प्रगति"
+    override val achievementsEncouragingGreat = "आप बहुत अच्छा कर रहे हैं!"
+    override val achievementsEncouragingStart = "हर उपलब्धि की शुरुआत आज से होती है"
+    override val achievementsUnlockedCountFormat = "%2\$d में से %1\$d उपलब्धियाँ खुलीं"
+    override val habitStreaksTitle = "आदत स्ट्रीक्स"
+    override val milestonesTitle = "मील के पत्थर"
+    override val specialAchievementsTitle = "विशेष उपलब्धियाँ"
+    override val streakProgressDaysFormat = "%1\$d/%2\$d दिन"
     override val habitBreakdownTitle = "आदत विवरण"
     override val habitBreakdownSubtitleFormat = "%1\$d दिन स्ट्रीक · सर्वश्रेष्ठ %2\$d दिन · %3\$d%%"
 
@@ -337,7 +383,7 @@ object HindiStrings : MontraStrings {
         "streak_3" to LocalizedPair("3-दिन चिंगारी", "किसी आदत पर 3 दिन की स्ट्रीक बनाएँ।"),
         "streak_7" to LocalizedPair("7-दिन लय", "7 दिन की स्ट्रीक बनाए रखें।"),
         "streak_21" to LocalizedPair("21-दिन अभ्यास", "21 दिन की स्ट्रीक बनाए रखें।"),
-        "streak_30" to LocalizedPair("30-दिन आधार", "30 दिन की स्ट्रीक बनाए रखें।"),
+        "streak_30" to LocalizedPair("30-दिन स्ट्रीक", "30 दिन की स्ट्रीक बनाए रखें।"),
         "streak_100" to LocalizedPair("100-दिन मील का पत्थर", "100 दिन की स्ट्रीक बनाए रखें।"),
         "first_journey" to LocalizedPair("यात्रा विजेता", "अपनी पहली 30-दिन यात्रा पूरी करें।"),
         "checkins_100" to LocalizedPair("100 चेक-इन", "कुल 100 आदत चेक-इन पूरे करें।"),
@@ -350,7 +396,17 @@ object HindiStrings : MontraStrings {
         "WHITE_NOISE" to "सफ़ेद ध्वनि",
         "OCEAN" to "समुद्री लहरें",
         "FOREST" to "वन बयार",
+        "FIREPLACE" to "अंगीठी",
         "BROWN_NOISE" to "भूरी ध्वनि"
+    )
+    override val ambientShortByKey = mapOf(
+        "NONE" to "मौन",
+        "RAIN" to "बारिश",
+        "OCEAN" to "सागर",
+        "FOREST" to "जंगल",
+        "FIREPLACE" to "अंगीठी",
+        "WHITE_NOISE" to "सफ़ेद",
+        "BROWN_NOISE" to "भूरी"
     )
     override val accentNameByKey = mapOf(
         "eucalyptus" to "वन हरा",

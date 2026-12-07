@@ -156,6 +156,7 @@ class ReminderScheduler @Inject constructor(
 
     companion object {
         const val MORNING_MANTRA_REQUEST_CODE = 990_001
+        const val FOCUS_COMPLETE_REQUEST_CODE = 990_002
     }
 }
 
@@ -257,6 +258,47 @@ class NotificationHelper @Inject constructor(
 
         context.getSystemService(NotificationManager::class.java)
             ?.notify(ReminderScheduler.MORNING_MANTRA_REQUEST_CODE, notification)
+    }
+
+    fun showFocusCompletedNotification(
+        durationMinutes: Int,
+        linkedHabitName: String?,
+        languageTag: String = "en"
+    ) {
+        if (!NotificationPermissionHelper.hasNotificationPermission(context)) return
+        NotificationChannels.ensureCreated(context, languageTag)
+        val strings = MontraI18n.forTag(languageTag)
+
+        val openAppIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val contentPi = openAppIntent?.let {
+            PendingIntent.getActivity(
+                context,
+                ReminderScheduler.FOCUS_COMPLETE_REQUEST_CODE,
+                it,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        val mins = durationMinutes.coerceAtLeast(1)
+        val body = if (!linkedHabitName.isNullOrBlank()) {
+            strings.focusCompleteHabitBodyFormat.format(mins, linkedHabitName)
+        } else {
+            strings.focusCompleteBodyFormat.format(mins)
+        }
+
+        val notification = NotificationCompat.Builder(context, NotificationChannels.HABIT_REMINDERS)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(strings.focusCompleteTitle)
+            .setContentText(body)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .apply { contentPi?.let { setContentIntent(it) } }
+            .build()
+
+        context.getSystemService(NotificationManager::class.java)
+            ?.notify(ReminderScheduler.FOCUS_COMPLETE_REQUEST_CODE, notification)
     }
 
     private fun actionIntent(

@@ -1,4 +1,4 @@
-﻿package com.montra.app.core.domain.i18n
+package com.montra.app.core.domain.i18n
 
 object EnglishStrings : MontraStrings {
     override val language = MontraLanguage.ENGLISH
@@ -9,6 +9,7 @@ object EnglishStrings : MontraStrings {
     override val done = "Done"
     override val clear = "Clear"
     override val add = "Add"
+    override val addedLabel = "Added"
     override val enable = "Enable"
     override val allow = "Allow"
     override val disable = "Disable"
@@ -78,6 +79,8 @@ object EnglishStrings : MontraStrings {
     override val slipped = "Slipped"
     override val pending = "Pending"
     override val streakDaysFormat = "%dd streak"
+    override val streakOneDay = "1 day"
+    override val streakPluralDaysFormat = "%d days"
     override val toggleDone = "Toggle Done"
     override val skipTodayPreserve = "Skip Today (preserves streak)"
     override val logSlip = "Log Slip"
@@ -134,12 +137,21 @@ object EnglishStrings : MontraStrings {
     override val totalDone = "Total Done"
     override val heatmapTitle = "28-Day Calendar Heatmap (tap day to back-fill)"
 
-    override val journeysTitle = "30-Day Journeys"
-    override val journeysSubtitle = "Guided three-stage habits — all free"
+    override val journeysTitle = "Journeys"
+    override val journeysSubtitle = "Guided habits. A better you."
+    override val yourGrowthPathLabel = "Your Growth Path"
+    override val heroGrowthHeading = "Small steps.\nBig changes."
+    override val heroGrowthDescription = "Choose a journey and start building better habits today."
+    override val durationDaysFormat = "%d days"
+    override val openFeaturedJourneyDesc = "Explore featured journey"
     override val activeJourneyLabel = "ACTIVE JOURNEY"
     override val guidedProgramsLabel = "GUIDED PROGRAMS"
     override val dayOfFormat = "Day %1\$d of %2\$d · %3\$d completed"
     override val stageDayFormat = "Stage %1\$d: %2\$s · Day %3\$d"
+    override val stageBannerTitleFormat = "Stage %1\$d: %2\$s"
+    override val dayPillFormat = "Day %d"
+    override val progressMapTitle = "30-Day Progress Map"
+    override val progressDaysCountFormat = "%1\$d / %2\$d days"
     override val progressMapFormat = "30-Day Progress Map (%d/30 days)"
     override val todaysJourneyTasks = "Today's Journey Tasks"
     override val dayCompletedBtnFormat = "Day %d Completed"
@@ -162,11 +174,27 @@ object EnglishStrings : MontraStrings {
     override val pause = "Pause"
     override val linkedHabitLabel = "Linked Habit (auto-logs minutes)"
     override val unlinked = "Unlinked"
-    override val offlineAmbientTitle = "Offline Ambient Soundscapes"
+    override val offlineAmbientTitle = "Sounds & Ambient"
     override val offlineAmbientSubtitle = "All calming soundscapes unlocked free, synthesized offline."
     override val volumeFormat = "Volume %d%%"
     override val focusForegroundTitle = "Montra Focus"
     override val focusSessionInProgress = "Focus session in progress"
+    override val focusTimeLabel = "Focus Time"
+    override val startFocusBtn = "Start Focus"
+    override val resumeFocusBtn = "Resume"
+    override val resetTimerDesc = "Reset timer"
+    override val stayFocusedLine = "Stay Focused\nBe Productive"
+    override val aCalmerYouLine = "A Calmer\nYou"
+    override val selectDurationTitle = "Select Duration"
+    override val soundsAndAmbientTitle = "Sounds & Ambient"
+    override val countdownModeLabel = "Countdown"
+    override val stopwatchModeLabel = "Stopwatch"
+    override val focusPreferencesTitle = "Focus Settings"
+    override val focusCompleteTitle = "Focus Complete"
+    override val focusCompleteBodyFormat = "Completed %dm focus session."
+    override val focusCompleteHabitBodyFormat = "Completed %1\$dm focus session · logged to %2\$s."
+    override val savedSessionBannerFormat = "Saved %1\$dm %2\$ds focus session."
+    override val loggedHabitBannerFormat = "Logged %1\$dm to %2\$s."
 
     override val tasksTitle = "Tasks"
     override val tasksSubtitle = "Organise your routine"
@@ -203,7 +231,25 @@ object EnglishStrings : MontraStrings {
     override val checkIns = "Check-Ins"
     override val totalRate = "Total Rate"
     override val focusHours = "Focus Hours"
+    override val currentStreakLabel = "Current Streak"
+    override val habitCompletionLabel = "Habit Completion"
+    override val insightsTitle = "Insights"
+    override val insightGreatConsistencyFormat = "You completed %d%% of your habits in this period."
+    override val insightBuildingMomentumFormat = "You logged %d%% completion so far — keep going gently."
+    override val insightBestDayFormat = "%1\$s is your most productive day at %2\$d%%."
+    override val insightRoutineLeadFormat = "Your %1\$s routine leads with %2\$d%% consistency."
+    override val insightFocusHoursFormat = "You logged %1\$dh %2\$dm of deep focus time."
+    override val insightEmptyTitle = "Build your momentum"
+    override val insightEmptySubtitle = "Check off habits or complete a focus session to unlock personal insights."
     override val achievementsTitle = "Achievements"
+    override val achievementsSubtitle = "Your milestones and progress"
+    override val achievementsEncouragingGreat = "You're doing great!"
+    override val achievementsEncouragingStart = "Every milestone starts today"
+    override val achievementsUnlockedCountFormat = "%1\$d of %2\$d milestones unlocked"
+    override val habitStreaksTitle = "Habit Streaks"
+    override val milestonesTitle = "Milestones"
+    override val specialAchievementsTitle = "Special Achievements"
+    override val streakProgressDaysFormat = "%1\$d/%2\$d days"
     override val habitBreakdownTitle = "Habit Breakdown"
     override val habitBreakdownSubtitleFormat = "%1\$dd streak · Best %2\$dd · %3\$d%%"
 
@@ -337,7 +383,7 @@ object EnglishStrings : MontraStrings {
         "streak_3" to LocalizedPair("3-Day Spark", "Reach a 3-day streak on any habit."),
         "streak_7" to LocalizedPair("7-Day Rhythm", "Hold a 7-day streak on any habit."),
         "streak_21" to LocalizedPair("21-Day Groove", "Hold a 21-day streak on any habit."),
-        "streak_30" to LocalizedPair("30-Day Anchor", "Hold a 30-day streak on any habit."),
+        "streak_30" to LocalizedPair("30-Day Streak", "Hold a 30-day streak on any habit."),
         "streak_100" to LocalizedPair("100-Day Milestone", "Hold a 100-day streak on any habit."),
         "first_journey" to LocalizedPair("Journey Finisher", "Complete your first 30-day Journey."),
         "checkins_100" to LocalizedPair("100 Check-Ins", "Log 100 total completed habit check-ins."),
@@ -350,7 +396,17 @@ object EnglishStrings : MontraStrings {
         "WHITE_NOISE" to "White Noise",
         "OCEAN" to "Ocean Waves",
         "FOREST" to "Forest Breeze",
+        "FIREPLACE" to "Fireplace",
         "BROWN_NOISE" to "Brown Noise"
+    )
+    override val ambientShortByKey = mapOf(
+        "NONE" to "Silent",
+        "RAIN" to "Rain",
+        "OCEAN" to "Ocean",
+        "FOREST" to "Forest",
+        "FIREPLACE" to "Fireplace",
+        "WHITE_NOISE" to "White",
+        "BROWN_NOISE" to "Brown"
     )
     override val accentNameByKey = mapOf(
         "eucalyptus" to "Forest Sage",

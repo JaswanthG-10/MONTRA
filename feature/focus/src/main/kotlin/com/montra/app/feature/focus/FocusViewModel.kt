@@ -3,8 +3,12 @@ package com.montra.app.feature.focus
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.montra.app.core.domain.i18n.MontraI18n
 import com.montra.app.core.domain.model.*
 import com.montra.app.core.domain.repository.*
+import com.montra.app.core.domain.streak.StreakCalculator
+import com.montra.app.core.domain.usecase.EvaluateAchievementsUseCase
+import com.montra.app.core.notifications.NotificationHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -22,11 +26,19 @@ data class FocusUiState(
     val linkedHabitId: Long? = null,
     val habits: List<Habit> = emptyList(),
     val selectedSound: AmbientSound = AmbientSound.NONE,
+    val isSoundPlaying: Boolean = false,
     val soundVolume: Float = 0.55f,
     val lastLoggedBanner: String? = null
 ) {
     val displaySeconds: Int
         get() = if (mode == FocusMode.COUNTDOWN) (targetSeconds - elapsedSeconds).coerceAtLeast(0) else elapsedSeconds
+
+    val progressFraction: Float
+        get() = if (mode == FocusMode.COUNTDOWN) {
+            if (targetSeconds <= 0) 0f else (displaySeconds / targetSeconds.toFloat()).coerceIn(0f, 1f)
+        } else {
+            ((elapsedSeconds % 3600) / 3600f).coerceIn(0f, 1f)
+        }
 }
 
 @HiltViewModel
@@ -34,12 +46,19 @@ class FocusViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val habitRepository: HabitRepository,
     private val completionRepository: CompletionRepository,
-    private val focusRepository: FocusRepository
+    private val focusRepository: FocusRepository,
+    private val challengeRepository: ChallengeRepository,
+    private val settingsRepository: SettingsRepository,
+    private val notificationHelper: NotificationHelper,
+    private val evaluateAchievements: EvaluateAchievementsUseCase
 ) : ViewModel() {
 
     private val audioEngine = AmbientAudioEngine()
     private var timerJob: Job? = null
     private var sessionStartMs: Long = 0L
+    private var runStartElapsedMs: Long = 0L
+    private var accumulatedSecondsBeforeRun: Int = 0
+    private var completionGuard = false
 
     private val _state = MutableStateFlow(FocusUiState())
     val uiState: StateFlow<FocusUiState> = combine(
@@ -65,12 +84,14 @@ class FocusViewModel @Inject constructor(
     }
 
     fun setMode(mode: FocusMode) {
-        stopTimer(saveSession = false)
+        stopTimer(saveSession = false, completedNaturally = false)
         _state.update { it.copy(mode = mode, elapsedSeconds = 0, lastLoggedBanner = null) }
     }
 
     fun setPresetMinutes(minutes: Int) {
         if (_state.value.isRunning) return
+        accumulatedSecondsBeforeRun = 0
+        runStartElapsedMs = 0L
         _state.update { it.copy(targetSeconds = minutes * 60, elapsedSeconds = 0, lastLoggedBanner = null) }
     }
 
@@ -78,16 +99,42 @@ class FocusViewModel @Inject constructor(
         _state.update { it.copy(linkedHabitId = habitId) }
     }
 
-    fun selectAmbientSound(sound: AmbientSound) {
-        _state.update { it.copy(selectedSound = sound) }
-        if (_state.value.isRunning) {
-            audioEngine.setSound(sound, _state.value.soundVolume)
+    /**
+     * Toggles independent ambient sound playback so users can preview/listen to Rain, Ocean,
+     * Forest, or Fireplace at any time, or keep it playing smoothly throughout a focus session.
+     */
+    fun toggleAmbientSound(sound: AmbientSound) {
+        val current = _state.value
+        if (sound == AmbientSound.NONE) {
+            audioEngine.stop()
+            _state.update { it.copy(selectedSound = AmbientSound.NONE, isSoundPlaying = false) }
+            return
+        }
+        if (current.selectedSound == sound && current.isSoundPlaying) {
+            audioEngine.stop()
+            _state.update { it.copy(isSoundPlaying = false) }
+        } else {
+            audioEngine.setSound(sound, current.soundVolume)
+            _state.update { it.copy(selectedSound = sound, isSoundPlaying = true) }
+        }
+    }
+
+    fun toggleCurrentSoundPlayback() {
+        val current = _state.value
+        if (current.isSoundPlaying) {
+            audioEngine.stop()
+            _state.update { it.copy(isSoundPlaying = false) }
+        } else {
+            val sound = if (current.selectedSound == AmbientSound.NONE) AmbientSound.RAIN else current.selectedSound
+            audioEngine.setSound(sound, current.soundVolume)
+            _state.update { it.copy(selectedSound = sound, isSoundPlaying = true) }
         }
     }
 
     fun setSoundVolume(vol: Float) {
-        _state.update { it.copy(soundVolume = vol) }
-        audioEngine.setVolume(vol)
+        val clamped = vol.coerceIn(0f, 1f)
+        _state.update { it.copy(soundVolume = clamped) }
+        audioEngine.setVolume(clamped)
     }
 
     fun toggleStartPause() {
@@ -98,48 +145,90 @@ class FocusViewModel @Inject constructor(
         }
     }
 
+    fun resetTimer() {
+        stopTimer(saveSession = false, completedNaturally = false)
+    }
+
+    /**
+     * Reconciles wall-clock elapsed time when app returns from background so countdowns stay exact.
+     */
+    fun syncWithClock() {
+        val current = _state.value
+        if (!current.isRunning || runStartElapsedMs == 0L) return
+        val nowSeconds = accumulatedSecondsBeforeRun +
+            ((System.currentTimeMillis() - runStartElapsedMs) / 1000L).toInt().coerceAtLeast(0)
+        if (current.mode == FocusMode.COUNTDOWN && nowSeconds >= current.targetSeconds) {
+            _state.update { it.copy(elapsedSeconds = current.targetSeconds) }
+            stopTimer(saveSession = true, completedNaturally = true)
+        } else {
+            _state.update { it.copy(elapsedSeconds = nowSeconds) }
+        }
+    }
+
     private fun startTimer() {
-        if (sessionStartMs == 0L) sessionStartMs = System.currentTimeMillis()
+        val now = System.currentTimeMillis()
+        if (sessionStartMs == 0L) sessionStartMs = now
         val s = _state.value
+        accumulatedSecondsBeforeRun = s.elapsedSeconds
+        runStartElapsedMs = now
+        completionGuard = false
+
         val habitName = uiState.value.habits.firstOrNull { it.id == s.linkedHabitId }?.name
         _state.update { it.copy(isRunning = true, lastLoggedBanner = null) }
         runCatching { FocusTimerService.start(context, habitName ?: "Stay present") }
-        audioEngine.setSound(s.selectedSound, s.soundVolume)
+
+        if (s.selectedSound != AmbientSound.NONE && !s.isSoundPlaying) {
+            audioEngine.setSound(s.selectedSound, s.soundVolume)
+            _state.update { it.copy(isSoundPlaying = true) }
+        }
 
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (true) {
                 delay(1_000L)
                 val current = _state.value
-                val nextElapsed = current.elapsedSeconds + 1
-                if (current.mode == FocusMode.COUNTDOWN && nextElapsed >= current.targetSeconds) {
+                if (!current.isRunning) break
+                val computedElapsed = accumulatedSecondsBeforeRun +
+                    ((System.currentTimeMillis() - runStartElapsedMs) / 1000L).toInt().coerceAtLeast(0)
+                if (current.mode == FocusMode.COUNTDOWN && computedElapsed >= current.targetSeconds) {
                     _state.update { it.copy(elapsedSeconds = current.targetSeconds) }
-                    stopTimer(saveSession = true)
+                    stopTimer(saveSession = true, completedNaturally = true)
                     break
                 } else {
-                    _state.update { it.copy(elapsedSeconds = nextElapsed) }
+                    _state.update { it.copy(elapsedSeconds = computedElapsed) }
                 }
             }
         }
     }
 
     private fun pauseTimer() {
+        syncWithClock()
         timerJob?.cancel()
-        audioEngine.stop()
+        accumulatedSecondsBeforeRun = _state.value.elapsedSeconds
+        runStartElapsedMs = 0L
         runCatching { FocusTimerService.stop(context) }
         _state.update { it.copy(isRunning = false) }
     }
 
     fun stopAndSave() {
-        stopTimer(saveSession = _state.value.elapsedSeconds >= 10)
+        stopTimer(saveSession = _state.value.elapsedSeconds >= 10, completedNaturally = false)
     }
 
-    private fun stopTimer(saveSession: Boolean) {
+    private fun stopTimer(saveSession: Boolean, completedNaturally: Boolean) {
+        if (completedNaturally && completionGuard) return
+        if (completedNaturally) completionGuard = true
+
         timerJob?.cancel()
-        audioEngine.stop()
+        if (completedNaturally) {
+            audioEngine.stop()
+            _state.update { it.copy(isSoundPlaying = false) }
+        }
         runCatching { FocusTimerService.stop(context) }
+
         val snapshot = _state.value
         val elapsed = snapshot.elapsedSeconds
+        accumulatedSecondsBeforeRun = 0
+        runStartElapsedMs = 0L
         _state.update { it.copy(isRunning = false, elapsedSeconds = 0) }
 
         if (!saveSession || elapsed <= 0) {
@@ -152,6 +241,8 @@ class FocusViewModel @Inject constructor(
         sessionStartMs = 0L
 
         viewModelScope.launch {
+            val settings = settingsRepository.getSettings()
+            val strings = MontraI18n.forTag(settings.languageTag)
             val today = LocalDate.now()
             val habitId = snapshot.linkedHabitId
             focusRepository.recordSession(
@@ -168,10 +259,12 @@ class FocusViewModel @Inject constructor(
                 )
             )
 
-            var banner = "Saved ${elapsed / 60}m ${elapsed % 60}s focus session."
+            var banner = strings.savedSessionBannerFormat.format(elapsed / 60, elapsed % 60)
+            var linkedHabitName: String? = null
             if (habitId != null) {
                 val habit = habitRepository.getHabit(habitId)
                 if (habit != null) {
+                    linkedHabitName = habit.name
                     val existing = completionRepository.getLog(habitId, today)
                     val totalValue = (existing?.value ?: 0) + elapsed
                     val status = if (habit.goalType != GoalType.DURATION || totalValue >= habit.targetValue) {
@@ -187,9 +280,32 @@ class FocusViewModel @Inject constructor(
                             value = totalValue
                         )
                     )
-                    banner = "Logged ${elapsed / 60}m to ${habit.name}."
+                    banner = strings.loggedHabitBannerFormat.format((elapsed / 60).coerceAtLeast(1), habit.name)
                 }
             }
+            if (completedNaturally && settings.notificationsEnabled) {
+                notificationHelper.showFocusCompletedNotification(
+                    durationMinutes = (snapshot.targetSeconds / 60).coerceAtLeast(1),
+                    linkedHabitName = linkedHabitName,
+                    languageTag = settings.languageTag
+                )
+            }
+            val activeHabits = habitRepository.observeActiveHabits().first()
+            val allLogs = completionRepository.observeLogsInRange(today.minusDays(365), today).first()
+            val maxBest = activeHabits.maxOfOrNull { h ->
+                StreakCalculator.calculate(h, allLogs.filter { it.habitId == h.id }, today, settings.firstDayOfWeek).bestStreak
+            } ?: 0
+            val totalDone = allLogs.count { it.status == CompletionStatus.DONE }
+            val completedChallenges = challengeRepository.observeAllProgress().first()
+                .count { it.status == ChallengeStatus.COMPLETED || it.timesCompleted > 0 }
+            val totalFocusMin = focusRepository.observeTotalFocusSeconds().first() / 60L
+            evaluateAchievements(
+                maxBestStreak = maxBest,
+                totalCheckIns = totalDone,
+                completedChallengesCount = completedChallenges,
+                totalFocusMinutes = totalFocusMin,
+                nowMs = System.currentTimeMillis()
+            )
             _state.update { it.copy(lastLoggedBanner = banner) }
         }
     }

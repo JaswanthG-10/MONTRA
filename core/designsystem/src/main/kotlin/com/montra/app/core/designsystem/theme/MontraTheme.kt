@@ -44,8 +44,8 @@ val MontraTypography = Typography(
     titleMedium = TextStyle(
         fontFamily = MontraBodyFont,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp
+        fontSize = 17.sp,
+        lineHeight = 23.sp
     ),
     bodyLarge = TextStyle(
         fontFamily = MontraBodyFont,
@@ -56,8 +56,8 @@ val MontraTypography = Typography(
     bodyMedium = TextStyle(
         fontFamily = MontraBodyFont,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 19.sp
+        fontSize = 14.sp,
+        lineHeight = 20.sp
     ),
     labelLarge = TextStyle(
         fontFamily = MontraBodyFont,
@@ -68,17 +68,60 @@ val MontraTypography = Typography(
     labelMedium = TextStyle(
         fontFamily = MontraBodyFont,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
+        fontSize = 13.sp,
+        lineHeight = 18.sp
     ),
     labelSmall = TextStyle(
         fontFamily = MontraBodyFont,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.4.sp
+        letterSpacing = 0.2.sp
     )
 )
+
+/**
+ * Centralized typographic tokens for Home & Navigation hierarchy (all SP units for 150%+ scaling).
+ */
+object MontraTextStyles {
+    val todaySectionHeading = TextStyle(
+        fontFamily = MontraEditorialSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.1).sp
+    )
+
+    val progressHeroMetric = TextStyle(
+        fontFamily = MontraEditorialSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val progressRingPercent = TextStyle(
+        fontFamily = MontraBodyFont,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val sectionTimeLabel = TextStyle(
+        fontFamily = MontraBodyFont,
+        fontWeight = FontWeight.Medium,
+        fontSize = 13.sp,
+        lineHeight = 18.sp
+    )
+
+    val bottomNavLabel = TextStyle(
+        fontFamily = MontraBodyFont,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 15.sp
+    )
+}
 
 val TabularTimerStyle = TextStyle(
     fontFamily = MontraBodyFont,

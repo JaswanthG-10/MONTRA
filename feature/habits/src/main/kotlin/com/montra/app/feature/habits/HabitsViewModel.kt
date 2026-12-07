@@ -10,6 +10,8 @@ import com.montra.app.core.notifications.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.DayOfWeek
 import java.time.LocalDate
 import javax.inject.Inject
@@ -66,6 +68,16 @@ class HabitsViewModel @Inject constructor(
 
     private val _editorForm = MutableStateFlow(HabitEditorFormState())
     val editorForm: StateFlow<HabitEditorFormState> = _editorForm.asStateFlow()
+
+    private val saveMutex = Mutex()
+    private val _isSaving = MutableStateFlow(false)
+    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
+
+    val activeHabitKeys: StateFlow<Set<Pair<String, TimeOfDayGroup>>> = habitRepository.observeActiveHabits()
+        .map { habits ->
+            habits.map { it.name.trim().lowercase() to it.timeOfDay }.toSet()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     fun initEditor(habitId: Long?, presetId: String?) {
         viewModelScope.launch {
@@ -125,85 +137,136 @@ class HabitsViewModel @Inject constructor(
     }
 
     fun quickAddPreset(preset: PresetHabit, onDone: () -> Unit) {
+        if (_isSaving.value) return
         viewModelScope.launch {
-            val cat = categories.value.firstOrNull { it.slug == preset.categorySlug }
-            val habit = Habit(
-                categoryId = cat?.id,
-                name = preset.name,
-                polarity = preset.polarity,
-                iconKey = preset.iconKey,
-                colorToken = preset.colorToken,
-                timeOfDay = preset.timeOfDay,
-                goalType = preset.goalType,
-                targetValue = preset.targetValue,
-                unitLabel = preset.unitLabel,
-                notes = preset.notes,
-                schedule = HabitSchedule(
-                    frequencyType = preset.frequencyType,
-                    startDate = LocalDate.now()
-                )
-            )
-            habitRepository.saveHabit(habit)
-            onDone()
+            saveMutex.withLock {
+                if (_isSaving.value) return@withLock
+                _isSaving.value = true
+                try {
+                    val existingActive = habitRepository.observeActiveHabits().first()
+                    val alreadyExists = existingActive.any {
+                        it.name.trim().equals(preset.name.trim(), ignoreCase = true) &&
+                            it.timeOfDay == preset.timeOfDay
+                    }
+                    if (alreadyExists) {
+                        onDone()
+                        return@withLock
+                    }
+                    val cat = categories.value.firstOrNull { it.slug == preset.categorySlug }
+                    val habit = Habit(
+                        categoryId = cat?.id,
+                        name = preset.name,
+                        polarity = preset.polarity,
+                        iconKey = preset.iconKey,
+                        colorToken = preset.colorToken,
+                        timeOfDay = preset.timeOfDay,
+                        goalType = preset.goalType,
+                        targetValue = preset.targetValue,
+                        unitLabel = preset.unitLabel,
+                        notes = preset.notes,
+                        schedule = HabitSchedule(
+                            frequencyType = preset.frequencyType,
+                            startDate = LocalDate.now()
+                        )
+                    )
+                    habitRepository.saveHabit(habit)
+                    onDone()
+                } finally {
+                    _isSaving.value = false
+                }
+            }
         }
     }
 
     fun saveEditorHabit(onSaved: () -> Unit) {
         val f = _editorForm.value
-        if (f.name.isBlank()) return
+        if (f.name.isBlank() || _isSaving.value) return
 
         viewModelScope.launch {
-            val storedTarget = when (f.goalType) {
-                GoalType.CHECK -> 1
-                GoalType.DURATION -> f.targetValue.coerceAtLeast(1) * 60
-                GoalType.COUNT -> f.targetValue.coerceAtLeast(1)
-            }
-            val habitId = f.habitId ?: 0L
-            val existing = if (habitId > 0L) habitRepository.getHabit(habitId) else null
-            val habit = Habit(
-                id = habitId,
-                categoryId = f.categoryId,
-                name = f.name.trim(),
-                polarity = f.polarity,
-                iconKey = f.iconKey,
-                colorToken = f.colorToken,
-                timeOfDay = f.timeOfDay,
-                goalType = f.goalType,
-                targetValue = storedTarget,
-                unitLabel = if (f.goalType == GoalType.COUNT) f.unitLabel.trim().ifBlank { "times" } else "",
-                notes = f.notes.trim(),
-                sortOrder = existing?.sortOrder ?: 0,
-                isArchived = existing?.isArchived ?: false,
-                schedule = HabitSchedule(
-                    id = existing?.schedule?.id ?: 0L,
-                    habitId = habitId,
-                    frequencyType = f.frequencyType,
-                    weekdays = f.weekdays.ifEmpty { DayOfWeek.entries.toSet() },
-                    timesPerWeek = f.timesPerWeek.coerceIn(1, 7),
-                    monthDays = f.monthDays,
-                    yearlyMonth = f.yearlyMonth,
-                    yearlyDay = f.yearlyDay,
-                    startDate = f.startDate,
-                    endDate = f.endDate
-                ),
-                reminders = f.reminderMinutes.distinct().mapIndexed { idx, mins ->
-                    Reminder(
-                        ownerType = ReminderOwnerType.HABIT,
-                        habitId = habitId,
-                        timeMinutes = mins,
-                        isEnabled = true,
-                        requestCode = ((if (habitId > 0L) habitId else System.currentTimeMillis() % 100_000) * 100 + idx).toInt()
+            saveMutex.withLock {
+                if (_isSaving.value) return@withLock
+                _isSaving.value = true
+                try {
+                    val storedTarget = when (f.goalType) {
+                        GoalType.CHECK -> 1
+                        GoalType.DURATION -> f.targetValue.coerceAtLeast(1) * 60
+                        GoalType.COUNT -> f.targetValue.coerceAtLeast(1)
+                    }
+                    val habitId = f.habitId ?: 0L
+                    val existing = if (habitId > 0L) habitRepository.getHabit(habitId) else null
+                    val trimmedName = f.name.trim()
+                    val normalizedWeekdays = f.weekdays.ifEmpty { DayOfWeek.entries.toSet() }
+                    val normalizedTimesPerWeek = f.timesPerWeek.coerceIn(1, 7)
+
+                    // Guard against rapid double-tap or accidental duplicate creation when adding a new habit
+                    if (habitId == 0L) {
+                        val duplicateExists = habitRepository.observeActiveHabits().first().any { candidate ->
+                            candidate.name.trim().equals(trimmedName, ignoreCase = true) &&
+                                candidate.timeOfDay == f.timeOfDay &&
+                                candidate.polarity == f.polarity &&
+                                candidate.goalType == f.goalType &&
+                                candidate.targetValue == storedTarget &&
+                                candidate.schedule.frequencyType == f.frequencyType &&
+                                candidate.schedule.weekdays == normalizedWeekdays &&
+                                candidate.schedule.timesPerWeek == normalizedTimesPerWeek &&
+                                candidate.schedule.monthDays == f.monthDays &&
+                                candidate.schedule.yearlyMonth == f.yearlyMonth &&
+                                candidate.schedule.yearlyDay == f.yearlyDay
+                        }
+                        if (duplicateExists) {
+                            onSaved()
+                            return@withLock
+                        }
+                    }
+
+                    val habit = Habit(
+                        id = habitId,
+                        categoryId = f.categoryId,
+                        name = trimmedName,
+                        polarity = f.polarity,
+                        iconKey = f.iconKey,
+                        colorToken = f.colorToken,
+                        timeOfDay = f.timeOfDay,
+                        goalType = f.goalType,
+                        targetValue = storedTarget,
+                        unitLabel = if (f.goalType == GoalType.COUNT) f.unitLabel.trim().ifBlank { "times" } else "",
+                        notes = f.notes.trim(),
+                        sortOrder = existing?.sortOrder ?: 0,
+                        isArchived = existing?.isArchived ?: false,
+                        schedule = HabitSchedule(
+                            id = existing?.schedule?.id ?: 0L,
+                            habitId = habitId,
+                            frequencyType = f.frequencyType,
+                            weekdays = normalizedWeekdays,
+                            timesPerWeek = normalizedTimesPerWeek,
+                            monthDays = f.monthDays,
+                            yearlyMonth = f.yearlyMonth,
+                            yearlyDay = f.yearlyDay,
+                            startDate = f.startDate,
+                            endDate = f.endDate
+                        ),
+                        reminders = f.reminderMinutes.distinct().mapIndexed { idx, mins ->
+                            Reminder(
+                                ownerType = ReminderOwnerType.HABIT,
+                                habitId = habitId,
+                                timeMinutes = mins,
+                                isEnabled = true,
+                                requestCode = ((if (habitId > 0L) habitId else System.currentTimeMillis() % 100_000) * 100 + idx).toInt()
+                            )
+                        }
                     )
-                }
-            )
-            val savedId = habitRepository.saveHabit(habit)
-            if (f.linkedMantraId != null) {
-                mantras.value.firstOrNull { it.id == f.linkedMantraId }?.let { mantra ->
-                    mantraRepository.saveMantra(mantra.copy(linkedHabitId = savedId))
+                    val savedId = habitRepository.saveHabit(habit)
+                    if (f.linkedMantraId != null) {
+                        mantras.value.firstOrNull { it.id == f.linkedMantraId }?.let { mantra ->
+                            mantraRepository.saveMantra(mantra.copy(linkedHabitId = savedId))
+                        }
+                    }
+                    reminderScheduler.rescheduleAll()
+                    onSaved()
+                } finally {
+                    _isSaving.value = false
                 }
             }
-            reminderScheduler.rescheduleAll()
-            onSaved()
         }
     }
 

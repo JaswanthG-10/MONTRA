@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class FocusRoute(val habitId: Long? = null)
 @Serializable data object TasksRoute
 @Serializable data object StatsRoute
+@Serializable data object AchievementsRoute
 
 @Serializable data object PresetLibraryRoute
 @Serializable data class HabitEditorRoute(val habitId: Long? = null, val presetId: String? = null)

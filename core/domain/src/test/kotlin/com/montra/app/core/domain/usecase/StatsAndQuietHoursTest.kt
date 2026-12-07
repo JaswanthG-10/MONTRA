@@ -60,5 +60,30 @@ class StatsAndQuietHoursTest {
         assertThat(summary.mostConsistentHabitRate).isWithin(0.01f).of(1.0f)
         assertThat(summary.bestDayOfWeek).isEqualTo(DayOfWeek.SUNDAY)
         assertThat(summary.bestDayRate).isWithin(0.01f).of(1.0f)
+        assertThat(summary.currentBestStreak).isEqualTo(17)
+        assertThat(summary.bestTimeOfDay).isNull()
+    }
+
+    @Test
+    fun `stats summary with zero check-ins returns null best day and best routine`() {
+        val today = LocalDate.of(2026, 12, 7)
+        val habit = Habit(
+            id = 1L,
+            name = "Drink water",
+            timeOfDay = TimeOfDayGroup.MORNING,
+            schedule = HabitSchedule(startDate = today.minusDays(5))
+        )
+
+        val summary = ComputeOverallStatsUseCase().invoke(
+            habits = listOf(habit),
+            logs = emptyList(),
+            today = today,
+            firstDayOfWeek = DayOfWeek.MONDAY
+        )
+
+        assertThat(summary.totalCheckIns).isEqualTo(0)
+        assertThat(summary.bestDayOfWeek).isNull()
+        assertThat(summary.bestTimeOfDay).isNull()
+        assertThat(summary.currentBestStreak).isEqualTo(0)
     }
 }

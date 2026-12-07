@@ -1,6 +1,7 @@
 package com.montra.app.core.data.seed
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.montra.app.core.data.local.MontraDatabase
 import com.montra.app.core.data.local.entity.*
 import com.montra.app.core.domain.model.*
@@ -73,6 +74,7 @@ class AssetDataSeeder @Inject constructor(
         seedAchievements()
         seedMantras()
         seedChallenges()
+        deduplicateExistingHabits()
 
         seeded = true
     }
@@ -210,4 +212,95 @@ class AssetDataSeeder @Inject constructor(
             dao.upsertDays(dayEntities)
         }
     }
+
+    /**
+     * Merges true accidental duplicate active habits (identical normalized name, time-of-day,
+     * polarity, goal type, target value, and schedule) while preserving any habit that differs
+     * by schedule, time-of-day, target, or name.
+     */
+    private suspend fun deduplicateExistingHabits() {
+        db.withTransaction {
+            val allActive = db.habitDao().getAllHabitsWithSchedules()
+                .filter { !it.habit.isArchived }
+            if (allActive.size <= 1) return@withTransaction
+
+            val allLogs = db.completionLogDao().getAllLogs()
+            val logsByHabit = allLogs.groupBy { it.habitId }
+
+            val groups = allActive.groupBy { hws ->
+                val s = hws.schedule
+                DuplicateHabitSignature(
+                    name = hws.habit.name.trim().lowercase(),
+                    timeOfDay = hws.habit.timeOfDay,
+                    polarity = hws.habit.polarity,
+                    goalType = hws.habit.goalType,
+                    targetValue = hws.habit.targetValue,
+                    frequencyType = s?.frequencyType,
+                    weekdaysMask = s?.weekdaysMask,
+                    timesPerWeek = s?.timesPerWeek,
+                    monthDaysCsv = s?.monthDaysCsv,
+                    yearlyMonth = s?.yearlyMonth,
+                    yearlyDay = s?.yearlyDay
+                )
+            }
+
+            groups.values
+                .filter { it.size > 1 }
+                .forEach { duplicates ->
+                    val primary = duplicates.maxWithOrNull(
+                        compareBy<com.montra.app.core.data.local.dao.HabitWithSchedule> { item ->
+                            logsByHabit[item.habit.id].orEmpty().count { it.status == CompletionStatus.DONE }
+                        }.thenByDescending { item ->
+                            -item.habit.id
+                        }
+                    ) ?: return@forEach
+
+                    val primaryId = primary.habit.id
+                    val primaryLogsByDate = logsByHabit[primaryId]
+                        .orEmpty()
+                        .associateBy { it.localDate }
+                        .toMutableMap()
+
+                    duplicates
+                        .filter { it.habit.id != primaryId }
+                        .forEach { dup ->
+                            val dupId = dup.habit.id
+                            logsByHabit[dupId].orEmpty().forEach { dupLog ->
+                                val existing = primaryLogsByDate[dupLog.localDate]
+                                if (existing == null) {
+                                    val inserted = dupLog.copy(id = 0L, habitId = primaryId)
+                                    db.completionLogDao().upsertLog(inserted)
+                                    primaryLogsByDate[dupLog.localDate] = inserted
+                                } else if (existing.status != CompletionStatus.DONE && dupLog.status == CompletionStatus.DONE) {
+                                    val upgraded = existing.copy(
+                                        status = dupLog.status,
+                                        value = maxOf(existing.value, dupLog.value),
+                                        note = existing.note.ifBlank { dupLog.note },
+                                        updatedAtMs = maxOf(existing.updatedAtMs, dupLog.updatedAtMs)
+                                    )
+                                    db.completionLogDao().upsertLog(upgraded)
+                                    primaryLogsByDate[dupLog.localDate] = upgraded
+                                }
+                            }
+                            db.mantraDao().reassignHabit(dupId, primaryId)
+                            db.focusSessionDao().reassignHabit(dupId, primaryId)
+                            db.habitDao().deleteHabit(dupId)
+                        }
+                }
+        }
+    }
+
+    private data class DuplicateHabitSignature(
+        val name: String,
+        val timeOfDay: TimeOfDayGroup,
+        val polarity: HabitPolarity,
+        val goalType: GoalType,
+        val targetValue: Int,
+        val frequencyType: FrequencyType?,
+        val weekdaysMask: Int?,
+        val timesPerWeek: Int?,
+        val monthDaysCsv: String?,
+        val yearlyMonth: Int?,
+        val yearlyDay: Int?
+    )
 }

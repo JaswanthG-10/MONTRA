@@ -9,7 +9,9 @@ import java.time.LocalTime
 
 data class StatBarBucket(
     val label: String,
-    val rate: Float
+    val rate: Float,
+    val scheduledCount: Int = 0,
+    val completedCount: Int = 0
 )
 
 data class OverallStatsSummary(
@@ -23,7 +25,15 @@ data class OverallStatsSummary(
     val totalCheckIns: Int,
     val weeklyBars: List<StatBarBucket> = emptyList(),
     val monthlyBars: List<StatBarBucket> = emptyList(),
-    val yearlyBars: List<StatBarBucket> = emptyList()
+    val yearlyBars: List<StatBarBucket> = emptyList(),
+    val yearlyRate: Float = 0f,
+    val weeklyDeltaPercent: Int? = null,
+    val monthlyDeltaPercent: Int? = null,
+    val yearlyDeltaPercent: Int? = null,
+    val currentBestStreak: Int = 0,
+    val maxBestStreak: Int = 0,
+    val bestTimeOfDay: TimeOfDayGroup? = null,
+    val bestTimeOfDayRate: Float = 0f
 )
 
 class EvaluateAchievementsUseCase(
@@ -65,6 +75,16 @@ class ComputeOverallStatsUseCase {
         val dailyRate = computeWindowRate(habits, logsByHabit, today, today)
         val weeklyRate = computeWindowRate(habits, logsByHabit, today.minusDays(6), today)
         val monthlyRate = computeWindowRate(habits, logsByHabit, today.minusDays(29), today)
+        val yearlyRate = computeWindowRate(habits, logsByHabit, today.minusDays(364), today)
+
+        val prevWeeklyCounts = computeWindowCounts(habits, logsByHabit, today.minusDays(13), today.minusDays(7))
+        val prevMonthlyCounts = computeWindowCounts(habits, logsByHabit, today.minusDays(59), today.minusDays(30))
+        val weeklyDelta = if (prevWeeklyCounts.first > 0) {
+            ((weeklyRate - prevWeeklyCounts.second.toFloat() / prevWeeklyCounts.first) * 100).toInt()
+        } else null
+        val monthlyDelta = if (prevMonthlyCounts.first > 0) {
+            ((monthlyRate - prevMonthlyCounts.second.toFloat() / prevMonthlyCounts.first) * 100).toInt()
+        } else null
 
         val dayBuckets = DayOfWeek.entries.associateWith { mutableListOf<Boolean>() }
         var cursor = today.minusDays(29)
@@ -82,35 +102,55 @@ class ComputeOverallStatsUseCase {
         }
 
         val bestDayEntry = dayBuckets
-            .filterValues { it.isNotEmpty() }
+            .filterValues { hits -> hits.isNotEmpty() && hits.any { it } }
             .maxByOrNull { (_, hits) -> hits.count { it }.toFloat() / hits.size }
 
         val bestDayRate = bestDayEntry?.value?.let { hits ->
             hits.count { it }.toFloat() / hits.size
         } ?: 0f
 
-        val topHabit = habits.map { habit ->
-            val result = StreakCalculator.calculate(
+        val streakResults = habits.map { habit ->
+            habit to StreakCalculator.calculate(
                 habit = habit,
                 logs = logsByHabit[habit.id].orEmpty(),
                 today = today,
                 firstDayOfWeek = firstDayOfWeek
             )
-            habit to result.completionRate
-        }.maxByOrNull { it.second }
+        }
+        val topHabit = streakResults
+            .filter { it.second.totalCompletions > 0 }
+            .maxByOrNull { it.second.completionRate }
+        val currentBestStreak = streakResults.maxOfOrNull { it.second.currentStreak } ?: 0
+        val maxBestStreak = streakResults.maxOfOrNull { it.second.bestStreak } ?: 0
+
+        val routineStats = listOf(TimeOfDayGroup.MORNING, TimeOfDayGroup.AFTERNOON, TimeOfDayGroup.EVENING)
+            .mapNotNull { group ->
+                val groupHabits = habits.filter { it.timeOfDay == group }
+                if (groupHabits.isEmpty()) return@mapNotNull null
+                val (due, done) = computeWindowCounts(groupHabits, logsByHabit, today.minusDays(29), today)
+                if (due == 0 || done == 0) null else group to (done.toFloat() / due.toFloat()).coerceIn(0f, 1f)
+            }
+            .maxByOrNull { it.second }
 
         val weekStart = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(firstDayOfWeek))
         val weeklyBars = (0L..6L).map { offset ->
             val d = weekStart.plusDays(offset)
             val label = d.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
-            val rate = if (d.isAfter(today)) 0f else computeWindowRate(habits, logsByHabit, d, d)
-            StatBarBucket(label, rate)
+            if (d.isAfter(today)) {
+                StatBarBucket(label, 0f, 0, 0)
+            } else {
+                val (due, done) = computeWindowCounts(habits, logsByHabit, d, d)
+                val rate = if (due == 0) 0f else (done.toFloat() / due.toFloat()).coerceIn(0f, 1f)
+                StatBarBucket(label, rate, due, done)
+            }
         }
 
         val monthlyBars = (3L downTo 0L).map { w ->
             val end = today.minusDays(w * 7)
             val start = end.minusDays(6)
-            StatBarBucket("Wk ${4 - w}", computeWindowRate(habits, logsByHabit, start, end))
+            val (due, done) = computeWindowCounts(habits, logsByHabit, start, end)
+            val rate = if (due == 0) 0f else (done.toFloat() / due.toFloat()).coerceIn(0f, 1f)
+            StatBarBucket("Wk ${4 - w}", rate, due, done)
         }
 
         val yearlyBars = (5L downTo 0L).map { m ->
@@ -118,7 +158,9 @@ class ComputeOverallStatsUseCase {
             val mStart = monthDate.withDayOfMonth(1)
             val mEnd = if (m == 0L) today else monthDate.withDayOfMonth(monthDate.lengthOfMonth())
             val label = monthDate.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
-            StatBarBucket(label, computeWindowRate(habits, logsByHabit, mStart, mEnd))
+            val (due, done) = computeWindowCounts(habits, logsByHabit, mStart, mEnd)
+            val rate = if (due == 0) 0f else (done.toFloat() / due.toFloat()).coerceIn(0f, 1f)
+            StatBarBucket(label, rate, due, done)
         }
 
         return OverallStatsSummary(
@@ -128,11 +170,19 @@ class ComputeOverallStatsUseCase {
             bestDayOfWeek = bestDayEntry?.key,
             bestDayRate = bestDayRate,
             mostConsistentHabitName = topHabit?.first?.name,
-            mostConsistentHabitRate = topHabit?.second ?: 0f,
+            mostConsistentHabitRate = topHabit?.second?.completionRate ?: 0f,
             totalCheckIns = logs.count { it.status == CompletionStatus.DONE },
             weeklyBars = weeklyBars,
             monthlyBars = monthlyBars,
-            yearlyBars = yearlyBars
+            yearlyBars = yearlyBars,
+            yearlyRate = yearlyRate,
+            weeklyDeltaPercent = weeklyDelta,
+            monthlyDeltaPercent = monthlyDelta,
+            yearlyDeltaPercent = null,
+            currentBestStreak = currentBestStreak,
+            maxBestStreak = maxBestStreak,
+            bestTimeOfDay = routineStats?.first,
+            bestTimeOfDayRate = routineStats?.second ?: 0f
         )
     }
 
@@ -142,6 +192,16 @@ class ComputeOverallStatsUseCase {
         start: LocalDate,
         end: LocalDate
     ): Float {
+        val (due, done) = computeWindowCounts(habits, logsByHabit, start, end)
+        return if (due == 0) 0f else (done.toFloat() / due.toFloat()).coerceIn(0f, 1f)
+    }
+
+    private fun computeWindowCounts(
+        habits: List<Habit>,
+        logsByHabit: Map<Long, List<CompletionLog>>,
+        start: LocalDate,
+        end: LocalDate
+    ): Pair<Int, Int> {
         var due = 0
         var done = 0
         var cursor = start
@@ -157,7 +217,7 @@ class ComputeOverallStatsUseCase {
             }
             cursor = cursor.plusDays(1)
         }
-        return if (due == 0) 0f else (done.toFloat() / due.toFloat()).coerceIn(0f, 1f)
+        return due to done
     }
 }
 

@@ -10,9 +10,10 @@ import kotlin.random.Random
 enum class AmbientSound(val label: String) {
     NONE("Silent"),
     RAIN("Soft Rain"),
-    WHITE_NOISE("White Noise"),
     OCEAN("Ocean Waves"),
     FOREST("Forest Breeze"),
+    FIREPLACE("Fireplace"),
+    WHITE_NOISE("White Noise"),
     BROWN_NOISE("Brown Noise")
 }
 
@@ -81,6 +82,7 @@ class AmbientAudioEngine {
             var brown = 0.0
             var lp = 0.0
             var phase = 0.0
+            var crackleEnv = 0.0
 
             try {
                 track.play()
@@ -113,6 +115,17 @@ class AmbientAudioEngine {
                                 val breeze = 0.45 + 0.55 * ((sin(phase) + 1.0) * 0.5)
                                 lp = lp * 0.88 + white * 0.12
                                 (lp * breeze * 0.5).coerceIn(-1.0, 1.0)
+                            }
+                            AmbientSound.FIREPLACE -> {
+                                // Warm low hearth rumble paired with occasional crisp wood crackles
+                                brown = (brown + 0.025 * white).coerceIn(-1.0, 1.0)
+                                if (Random.nextInt(2600) == 0) {
+                                    crackleEnv = 0.45 + Random.nextDouble(0.35)
+                                } else {
+                                    crackleEnv *= 0.992
+                                }
+                                val crackle = white * crackleEnv * 0.48
+                                (brown * 0.42 + crackle).coerceIn(-1.0, 1.0)
                             }
                             AmbientSound.NONE -> 0.0
                         }

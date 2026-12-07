@@ -1,5 +1,10 @@
 package com.montra.app.feature.today
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -7,6 +12,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -16,15 +22,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -35,6 +45,7 @@ import com.montra.app.core.designsystem.icons.MontraLeafMark
 import com.montra.app.core.designsystem.theme.MontraAccents
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
+import com.montra.app.core.designsystem.theme.MontraTextStyles
 import com.montra.app.core.domain.model.*
 import com.montra.app.core.ui.DateFormatters
 import com.montra.app.core.ui.LocalStrings
@@ -58,6 +69,21 @@ fun TodayScreen(
     val s = LocalStrings.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = rememberMontraHaptics(state.hapticsEnabled)
+    val listState = rememberLazyListState()
+
+    val heroParallaxAlpha by remember {
+        derivedStateOf {
+            when {
+                listState.firstVisibleItemIndex > 0 -> 0f
+                else -> (1f - listState.firstVisibleItemScrollOffset / 320f).coerceIn(0f, 1f)
+            }
+        }
+    }
+    val showPinnedDivider by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 24
+        }
+    }
 
     var contextItem by remember { mutableStateOf<TodayHabitItem?>(null) }
     var noteDialogItem by remember { mutableStateOf<TodayHabitItem?>(null) }
@@ -70,372 +96,436 @@ fun TodayScreen(
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val isWide = maxWidth >= 640.dp
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 112.dp),
-                verticalArrangement = Arrangement.spacedBy(MontraSpacing.md)
-            ) {
-                // Botanical Header + Hero Sunrise Greeting Banner
-                item {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = MontraSpacing.md, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                MontraLeafMark(size = 28.dp)
-                                Text(
-                                    text = s.appName,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = MaterialTheme.colorScheme.onBackground
-                                )
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(
-                                    onClick = { showDateStrip = !showDateStrip },
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.CalendarMonth,
-                                        contentDescription = s.toggleWeekCalendar,
-                                        tint = MaterialTheme.colorScheme.onBackground
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { showSearchDialog = true },
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.Search,
-                                        contentDescription = s.searchHabits,
-                                        tint = MaterialTheme.colorScheme.onBackground
-                                    )
-                                }
-                                IconButton(
-                                    onClick = onOpenProfile,
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.Settings,
-                                        contentDescription = s.profileAndSettings,
-                                        tint = MaterialTheme.colorScheme.onBackground
-                                    )
-                                }
-                            }
-                        }
-
-                        // Personalized Hero Sunrise Banner
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(188.dp)
-                        ) {
-                            SunriseHeroArtwork(modifier = Modifier.fillMaxSize())
-
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.58f)
-                                    .padding(start = MontraSpacing.md, top = 8.dp)
-                                    .clickable(onClick = onOpenMantraHub)
-                            ) {
-                                val shownName = if (state.displayName == "Friend") s.defaultDisplayName else state.displayName
-                                Text(
-                                    text = "${DateFormatters.greetingForHour(strings = s)},\n$shownName!",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MontraColors.InkPrimary
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = state.activeMantra?.text ?: s.tapSetMantra,
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-                                    color = MontraColors.InkSecondary,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-
-                        // Overlapping Progress Summary Card
-                        val pct = (state.completionFraction * 100).toInt()
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = MontraSpacing.md)
-                                .offset(y = (-24).dp)
-                        ) {
-                            MontraCard(
-                                modifier = Modifier.clickable(onClick = onOpenStats)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(MontraSpacing.md)
-                                ) {
-                                    MontraProgressRing(
-                                        progress = state.completionFraction,
-                                        percentageText = "$pct%",
-                                        accessibilityLabel = "${state.completedCount} / ${state.scheduledCount} ($pct%)"
-                                    )
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "${state.completedCount} / ${state.scheduledCount}",
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = if (state.scheduledCount == 0) s.noScheduledHabitsToday
-                                            else if (state.completedCount == state.scheduledCount) s.completedKeepGoing
-                                            else s.completedRemainingFormat.format(state.scheduledCount - state.completedCount),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                        contentDescription = s.openStatistics,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Expandable Week Date Strip (also visible whenever viewing past days)
-                if (showDateStrip || state.selectedDate != state.today) {
-                    item {
-                        Box(modifier = Modifier.padding(horizontal = MontraSpacing.md)) {
-                            MontraCard(contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)) {
-                                WeekDateStrip(
-                                    weekDates = state.weekDates,
-                                    selectedDate = state.selectedDate,
-                                    today = state.today,
-                                    onSelectDate = viewModel::selectDate,
-                                    onPrevWeek = { viewModel.shiftWeek(-1) },
-                                    onNextWeek = { viewModel.shiftWeek(1) }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Today's Habits Section Header
-                item {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Pinned compact Top Bar with 48dp touch targets & crisp icon spacing
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            if (showPinnedDivider) MaterialTheme.colorScheme.background.copy(alpha = 0.96f)
+                            else Color.Transparent
+                        )
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = MontraSpacing.md),
+                            .padding(horizontal = MontraSpacing.md, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(
-                                Icons.Rounded.EventAvailable,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            MontraLeafMark(size = 28.dp)
                             Text(
-                                text = DateFormatters.formatHeaderDate(state.selectedDate, state.today, s),
-                                style = MaterialTheme.typography.titleMedium
+                                text = s.appName,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { showDateStrip = !showDateStrip }) {
-                                Text(if (showDateStrip) s.hideWeek else s.seeAll)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            IconButton(
+                                onClick = { showDateStrip = !showDateStrip },
+                                modifier = Modifier.size(MontraSpacing.minTouchTarget)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.CalendarMonth,
+                                    contentDescription = s.toggleWeekCalendar,
+                                    tint = MaterialTheme.colorScheme.onBackground
+                                )
                             }
-                        }
-                    }
-                }
-
-                // Habits grouped by time of day (or botanical empty state)
-                val allItems = state.groupedHabits.values.flatten()
-                val filteredItems = if (searchQuery.isBlank()) allItems else {
-                    allItems.filter { it.habit.name.contains(searchQuery, ignoreCase = true) }
-                }
-
-                if (filteredItems.isEmpty()) {
-                    item {
-                        Box(modifier = Modifier.padding(horizontal = MontraSpacing.md)) {
-                            MontraCard {
-                                BotanicalEmptyState(
-                                    title = s.calmStartTitle,
-                                    subtitle = s.calmStartSubtitle,
-                                    actionLabel = s.addHabitBtn,
-                                    compact = true,
-                                    onAction = onAddHabit
+                            IconButton(
+                                onClick = { showSearchDialog = true },
+                                modifier = Modifier.size(MontraSpacing.minTouchTarget)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Search,
+                                    contentDescription = s.searchHabits,
+                                    tint = MaterialTheme.colorScheme.onBackground
+                                )
+                            }
+                            IconButton(
+                                onClick = onOpenProfile,
+                                modifier = Modifier.size(MontraSpacing.minTouchTarget)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Settings,
+                                    contentDescription = s.profileAndSettings,
+                                    tint = MaterialTheme.colorScheme.onBackground
                                 )
                             }
                         }
                     }
-                } else {
-                    state.groupedHabits.forEach { (group, groupHabits) ->
-                        val visible = if (searchQuery.isBlank()) groupHabits else {
-                            groupHabits.filter { it.habit.name.contains(searchQuery, ignoreCase = true) }
-                        }
-                        if (visible.isNotEmpty()) {
-                            item(key = "group_${group.name}") {
-                                Row(
+                    if (showPinnedDivider) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                    }
+                }
+
+                // Scrollable Home Content (Hero collapses smoothly as user scrolls habits)
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = MontraSpacing.listBottomClearance),
+                    verticalArrangement = Arrangement.spacedBy(MontraSpacing.sm)
+                ) {
+                    // Collapsible Sunrise Hero + Progress Card (tight vertical rhythm without dead space)
+                    item(key = "hero_progress") {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 148.dp)
+                                    .graphicsLayer {
+                                        alpha = heroParallaxAlpha
+                                        translationY = if (listState.firstVisibleItemIndex == 0) {
+                                            listState.firstVisibleItemScrollOffset * 0.25f
+                                        } else 0f
+                                    }
+                            ) {
+                                SunriseHeroArtwork(modifier = Modifier.matchParentSize())
+
+                                Column(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = MontraSpacing.md),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .fillMaxWidth(0.62f)
+                                        .padding(
+                                            start = MontraSpacing.md,
+                                            top = 4.dp,
+                                            bottom = 24.dp
+                                        )
+                                        .clickable(onClick = onOpenMantraHub)
                                 ) {
+                                    val shownName = state.displayName
+                                        .trim()
+                                        .takeIf { it.isNotEmpty() && it != "Friend" }
+                                        ?: s.defaultDisplayName
                                     Text(
-                                        text = s.timeOfDayLabel(group.name),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = "${DateFormatters.greetingForHour(strings = s)},\n$shownName!",
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        color = MontraColors.InkPrimary
                                     )
-                                    if (visible.size > 1) {
-                                        TextButton(onClick = { viewModel.toggleReorderMode(group) }) {
-                                            Text(if (state.reorderingGroup == group) s.done else s.reorder)
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = state.activeMantra?.text ?: s.tapSetMantra,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MontraColors.TaglineInk,
+                                        maxLines = 3,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
+                            // Daily Progress Card directly anchored cleanly without dead gap below
+                            val pct = (state.completionFraction * 100).toInt()
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = MontraSpacing.md)
+                            ) {
+                                MontraCard(
+                                    modifier = Modifier.clickable(onClick = onOpenStats),
+                                    contentPadding = PaddingValues(horizontal = MontraSpacing.md, vertical = 14.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(MontraSpacing.md)
+                                    ) {
+                                        MontraProgressRing(
+                                            progress = state.completionFraction,
+                                            percentageText = "$pct%",
+                                            accessibilityLabel = "${state.completedCount} / ${state.scheduledCount} ($pct%)",
+                                            size = 66.dp,
+                                            strokeWidth = 7.dp
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "${state.completedCount} / ${state.scheduledCount}",
+                                                style = MontraTextStyles.progressHeroMetric,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = if (state.scheduledCount == 0) s.noScheduledHabitsToday
+                                                else if (state.completedCount == state.scheduledCount) s.completedKeepGoing
+                                                else s.completedRemainingFormat.format(state.scheduledCount - state.completedCount),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                            contentDescription = s.openStatistics,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
+                        }
+                    }
 
-                            itemsIndexed(
-                                items = visible,
-                                key = { _, item -> "habit_${item.habit.id}" }
-                            ) { index, item ->
-                                Box(modifier = Modifier.padding(horizontal = MontraSpacing.md)) {
-                                    HabitTodayRow(
-                                        item = item,
-                                        isReordering = state.reorderingGroup == group,
-                                        canMoveUp = index > 0,
-                                        canMoveDown = index < visible.lastIndex,
-                                        onMoveUp = { viewModel.moveHabitInGroup(group, index, index - 1) },
-                                        onMoveDown = { viewModel.moveHabitInGroup(group, index, index + 1) },
-                                        onPrimaryTap = {
-                                            when (item.habit.goalType) {
-                                                GoalType.CHECK -> {
-                                                    haptics.performCheckOff()
-                                                    viewModel.toggleSimpleHabit(item)
-                                                }
-                                                GoalType.DURATION -> onLaunchTimerForHabit(item.habit.id)
-                                                GoalType.COUNT -> {
-                                                    haptics.performCheckOff()
-                                                    viewModel.stepCountHabit(item, +1)
-                                                }
-                                            }
-                                        },
-                                        onStep = { delta ->
-                                            haptics.performCheckOff()
-                                            viewModel.stepCountHabit(item, delta)
-                                        },
-                                        onLongPress = { contextItem = item }
+                    // Expandable Week Date Strip
+                    if (showDateStrip || state.selectedDate != state.today) {
+                        item(key = "week_strip") {
+                            Box(modifier = Modifier.padding(horizontal = MontraSpacing.md)) {
+                                MontraCard(contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)) {
+                                    WeekDateStrip(
+                                        weekDates = state.weekDates,
+                                        selectedDate = state.selectedDate,
+                                        today = state.today,
+                                        onSelectDate = viewModel::selectDate,
+                                        onPrevWeek = { viewModel.shiftWeek(-1) },
+                                        onNextWeek = { viewModel.shiftWeek(1) }
                                     )
                                 }
                             }
                         }
                     }
-                }
 
-                // Quick Actions 4-Tile Grid (matches reference mockup)
-                item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = MontraSpacing.md),
-                        verticalArrangement = Arrangement.spacedBy(MontraSpacing.sm)
-                    ) {
+                    // Today · Dec 7 Primary Editorial Section Heading
+                    item(key = "today_heading") {
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                Icons.Rounded.Bolt,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(s.quickActions, style = MaterialTheme.typography.titleMedium)
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 10.dp)
-                        ) {
-                            QuickActionTile(
-                                icon = Icons.Rounded.Add,
-                                label = s.addTaskAction,
-                                onClick = onOpenTasks,
-                                modifier = Modifier.weight(1f)
-                            )
-                            QuickActionTile(
-                                icon = Icons.Rounded.PlayArrow,
-                                label = s.focusAction,
-                                onClick = { onLaunchTimerForHabit(-1L) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            QuickActionTile(
-                                icon = Icons.Rounded.BarChart,
-                                label = s.viewStatsAction,
-                                onClick = onOpenStats,
-                                modifier = Modifier.weight(1f)
-                            )
-                            QuickActionTile(
-                                icon = Icons.Rounded.MoreHoriz,
-                                label = s.moreAction,
-                                onClick = { showMoreSheet = true },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-
-                // Upcoming Tasks Preview Card
-                if (state.upcomingTasks.isNotEmpty()) {
-                    item {
-                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = MontraSpacing.md),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                .padding(
+                                    start = MontraSpacing.md,
+                                    end = MontraSpacing.md,
+                                    top = 4.dp
+                                ),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text(s.upcomingTasks, style = MaterialTheme.typography.titleMedium)
-                                TextButton(onClick = onOpenTasks) { Text(s.allTasksLink) }
+                                Icon(
+                                    Icons.Rounded.EventAvailable,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Text(
+                                    text = DateFormatters.formatHeaderDate(state.selectedDate, state.today, s),
+                                    style = MontraTextStyles.todaySectionHeading,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
                             }
-                            MontraCard {
-                                state.upcomingTasks.forEachIndexed { idx, task ->
+                            TextButton(
+                                onClick = { showDateStrip = !showDateStrip },
+                                modifier = Modifier.defaultMinSize(minHeight = MontraSpacing.minTouchTarget)
+                            ) {
+                                Text(
+                                    text = if (showDateStrip) s.hideWeek else s.seeAll,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+
+                    // Habits grouped by time of day
+                    val allItems = state.groupedHabits.values.flatten()
+                    val filteredItems = if (searchQuery.isBlank()) allItems else {
+                        allItems.filter { it.habit.name.contains(searchQuery, ignoreCase = true) }
+                    }
+
+                    if (filteredItems.isEmpty()) {
+                        item(key = "empty_habits") {
+                            Box(modifier = Modifier.padding(horizontal = MontraSpacing.md)) {
+                                MontraCard {
+                                    BotanicalEmptyState(
+                                        title = s.calmStartTitle,
+                                        subtitle = s.calmStartSubtitle,
+                                        actionLabel = s.addHabitBtn,
+                                        compact = true,
+                                        onAction = onAddHabit
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        state.groupedHabits.forEach { (group, groupHabits) ->
+                            val visible = if (searchQuery.isBlank()) groupHabits else {
+                                groupHabits.filter { it.habit.name.contains(searchQuery, ignoreCase = true) }
+                            }
+                            if (visible.isNotEmpty()) {
+                                item(key = "group_${group.name}") {
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .heightIn(min = 44.dp)
-                                            .clickable { viewModel.toggleTaskDone(task.id) },
+                                            .padding(horizontal = MontraSpacing.md),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Checkbox(
-                                            checked = task.isCompleted,
-                                            onCheckedChange = { viewModel.toggleTaskDone(task.id) }
+                                        Text(
+                                            text = s.timeOfDayLabel(group.name),
+                                            style = MontraTextStyles.sectionTimeLabel,
+                                            color = MontraColors.SectionLabelInk
                                         )
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(task.title, style = MaterialTheme.typography.bodyLarge)
-                                            task.dueLocalDate?.let {
+                                        if (visible.size > 1) {
+                                            TextButton(
+                                                onClick = { viewModel.toggleReorderMode(group) },
+                                                modifier = Modifier.defaultMinSize(minHeight = MontraSpacing.minTouchTarget)
+                                            ) {
                                                 Text(
-                                                    s.dueDateFormat.format(it.toString()),
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    text = if (state.reorderingGroup == group) s.done else s.reorder,
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary
                                                 )
                                             }
                                         }
                                     }
-                                    if (idx < state.upcomingTasks.lastIndex) {
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                                }
+
+                                itemsIndexed(
+                                    items = visible,
+                                    key = { _, item -> "habit_${item.habit.id}" }
+                                ) { index, item ->
+                                    Box(modifier = Modifier.padding(horizontal = MontraSpacing.md)) {
+                                        HabitTodayRow(
+                                            item = item,
+                                            isReordering = state.reorderingGroup == group,
+                                            canMoveUp = index > 0,
+                                            canMoveDown = index < visible.lastIndex,
+                                            onMoveUp = { viewModel.moveHabitInGroup(group, index, index - 1) },
+                                            onMoveDown = { viewModel.moveHabitInGroup(group, index, index + 1) },
+                                            onPrimaryTap = {
+                                                when (item.habit.goalType) {
+                                                    GoalType.CHECK -> {
+                                                        haptics.performCheckOff()
+                                                        viewModel.toggleSimpleHabit(item)
+                                                    }
+                                                    GoalType.DURATION -> {
+                                                        haptics.performCheckOff()
+                                                        onLaunchTimerForHabit(item.habit.id)
+                                                    }
+                                                    GoalType.COUNT -> {
+                                                        haptics.performCheckOff()
+                                                        viewModel.stepCountHabit(item, +1)
+                                                    }
+                                                }
+                                            },
+                                            onStep = { delta ->
+                                                haptics.performCheckOff()
+                                                viewModel.stepCountHabit(item, delta)
+                                            },
+                                            onLongPress = { contextItem = item }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Quick Actions 4-Tile Grid
+                    item(key = "quick_actions") {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = MontraSpacing.md, vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(MontraSpacing.sm)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Bolt,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(s.quickActions, style = MaterialTheme.typography.titleMedium)
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 10.dp)
+                            ) {
+                                QuickActionTile(
+                                    icon = Icons.Rounded.Add,
+                                    label = s.addTaskAction,
+                                    onClick = onOpenTasks,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                QuickActionTile(
+                                    icon = Icons.Rounded.PlayArrow,
+                                    label = s.focusAction,
+                                    onClick = { onLaunchTimerForHabit(-1L) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                QuickActionTile(
+                                    icon = Icons.Rounded.BarChart,
+                                    label = s.viewStatsAction,
+                                    onClick = onOpenStats,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                QuickActionTile(
+                                    icon = Icons.Rounded.MoreHoriz,
+                                    label = s.moreAction,
+                                    onClick = { showMoreSheet = true },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+
+                    // Upcoming Tasks Preview Card
+                    if (state.upcomingTasks.isNotEmpty()) {
+                        item(key = "upcoming_tasks") {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = MontraSpacing.md),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(s.upcomingTasks, style = MaterialTheme.typography.titleMedium)
+                                    TextButton(onClick = onOpenTasks) {
+                                        Text(s.allTasksLink, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                                MontraCard {
+                                    state.upcomingTasks.forEachIndexed { idx, task ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = MontraSpacing.minTouchTarget)
+                                                .clickable {
+                                                    haptics.performCheckOff()
+                                                    viewModel.toggleTaskDone(task.id)
+                                                },
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Checkbox(
+                                                checked = task.isCompleted,
+                                                onCheckedChange = {
+                                                    haptics.performCheckOff()
+                                                    viewModel.toggleTaskDone(task.id)
+                                                }
+                                            )
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(task.title, style = MaterialTheme.typography.bodyLarge)
+                                                task.dueLocalDate?.let {
+                                                    Text(
+                                                        s.dueDateFormat.format(it.toString()),
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        if (idx < state.upcomingTasks.lastIndex) {
+                                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+                                        }
                                     }
                                 }
                             }
@@ -529,6 +619,7 @@ fun TodayScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 SheetActionRow(Icons.Rounded.CheckCircle, s.toggleDone) {
+                    haptics.performCheckOff()
                     viewModel.toggleSimpleHabit(item)
                     contextItem = null
                 }
@@ -600,7 +691,7 @@ private fun QuickActionTile(
     val shape = RoundedCornerShape(MontraSpacing.quickTileCorner)
     Surface(
         modifier = modifier
-            .height(90.dp)
+            .defaultMinSize(minHeight = 90.dp)
             .shadow(6.dp, shape, ambientColor = MontraColors.AmbientShadow, spotColor = MontraColors.AmbientShadow)
             .clip(shape)
             .clickable(onClick = onClick),
@@ -609,7 +700,7 @@ private fun QuickActionTile(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -654,7 +745,10 @@ private fun WeekDateStrip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        IconButton(onClick = onPrevWeek) {
+        IconButton(
+            onClick = onPrevWeek,
+            modifier = Modifier.size(MontraSpacing.minTouchTarget)
+        ) {
             Icon(Icons.Rounded.ChevronLeft, contentDescription = s.previousWeek)
         }
         weekDates.forEach { date ->
@@ -662,7 +756,7 @@ private fun WeekDateStrip(
             val isFuture = date.isAfter(today)
             Column(
                 modifier = Modifier
-                    .sizeIn(minWidth = 38.dp, minHeight = 48.dp)
+                    .sizeIn(minWidth = 38.dp, minHeight = MontraSpacing.minTouchTarget)
                     .clip(RoundedCornerShape(14.dp))
                     .background(
                         if (isSelected) MaterialTheme.colorScheme.primary
@@ -673,13 +767,14 @@ private fun WeekDateStrip(
                     .semantics {
                         contentDescription = "${date.dayOfWeek.name} ${date.dayOfMonth}"
                     },
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     DateFormatters.shortWeekday(date, s.language.toLocale()),
                     style = MaterialTheme.typography.labelSmall,
                     color = when {
-                        isSelected -> MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+                        isSelected -> MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
                         isFuture -> MaterialTheme.colorScheme.outline
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
@@ -696,13 +791,17 @@ private fun WeekDateStrip(
                 )
             }
         }
-        IconButton(onClick = onNextWeek, enabled = selectedDate.isBefore(today)) {
+        IconButton(
+            onClick = onNextWeek,
+            enabled = selectedDate.isBefore(today),
+            modifier = Modifier.size(MontraSpacing.minTouchTarget)
+        ) {
             Icon(Icons.Rounded.ChevronRight, contentDescription = s.nextWeek)
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun HabitTodayRow(
     item: TodayHabitItem,
@@ -718,7 +817,8 @@ private fun HabitTodayRow(
     val s = LocalStrings.current
     val habit = item.habit
     val status = item.log?.status
-    val tint = MontraAccents.habitTint(habit.colorToken)
+    val isDone = status == CompletionStatus.DONE
+    val iconPalette = MontraAccents.habitIconPalette(habit.iconKey, habit.colorToken)
     val statusLabel = when (status) {
         CompletionStatus.DONE -> if (habit.polarity == HabitPolarity.QUIT) s.cleanDay else s.completed
         CompletionStatus.SKIPPED -> s.skipped
@@ -726,10 +826,32 @@ private fun HabitTodayRow(
         CompletionStatus.MISSED, null -> s.pending
     }
 
+    val cardAlpha by animateFloatAsState(
+        targetValue = if (isDone) 0.72f else 1f,
+        animationSpec = tween(durationMillis = 250),
+        label = "habit_card_alpha"
+    )
+    val checkScale = remember { Animatable(1f) }
+    var wasDone by remember(habit.id) { mutableStateOf(isDone) }
+    LaunchedEffect(isDone) {
+        if (isDone && !wasDone) {
+            checkScale.snapTo(0.76f)
+            checkScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
+        }
+        wasDone = isDone
+    }
+
     val shape = RoundedCornerShape(MontraSpacing.cardCorner)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(cardAlpha)
             .shadow(6.dp, shape, ambientColor = MontraColors.AmbientShadow, spotColor = MontraColors.AmbientShadow)
             .clip(shape)
             .combinedClickable(
@@ -737,7 +859,8 @@ private fun HabitTodayRow(
                 onLongClick = onLongPress
             )
             .semantics {
-                contentDescription = "${habit.name}, $statusLabel"
+                val streakDesc = if (item.currentStreak > 0) ", ${s.formatStreakFriendly(item.currentStreak)}" else ""
+                contentDescription = "${habit.name}, $statusLabel$streakDesc"
                 if (isReordering) {
                     customActions = buildList {
                         if (canMoveUp) add(CustomAccessibilityAction(s.moveUp) { onMoveUp(); true })
@@ -751,7 +874,7 @@ private fun HabitTodayRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MontraSpacing.md, vertical = MontraSpacing.sm),
+                .padding(horizontal = MontraSpacing.md, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MontraSpacing.sm)
         ) {
@@ -759,45 +882,84 @@ private fun HabitTodayRow(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(tint.copy(alpha = 0.14f)),
+                    .background(iconPalette.containerColor),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = MontraIcons.resolve(habit.iconKey),
                     contentDescription = null,
-                    tint = tint
+                    tint = iconPalette.iconColor
                 )
             }
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
                 Text(
                     text = habit.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                val subtitle = buildString {
-                    append(statusLabel)
-                    if (item.currentStreak > 0) append(" · ${s.streakDaysFormat.format(item.currentStreak)}")
+
+                // Separate status + friendly flame streak + optional duration/count progress
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = statusLabel,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = if (isDone) FontWeight.Medium else FontWeight.Normal
+                        ),
+                        color = if (isDone) MontraColors.DoneGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                    if (item.currentStreak > 0) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.LocalFireDepartment,
+                                contentDescription = null,
+                                tint = MontraColors.StreakFlame,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                text = s.formatStreakFriendly(item.currentStreak),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                     if (habit.goalType == GoalType.DURATION) {
                         val loggedMin = (item.log?.value ?: 0) / 60
                         val targetMin = (habit.targetValue / 60).coerceAtLeast(1)
-                        append(" · $loggedMin/${targetMin}m")
+                        Text(
+                            text = "$loggedMin/${targetMin}m",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        )
                     } else if (habit.goalType == GoalType.COUNT) {
-                        append(" · ${item.log?.value ?: 0}/${habit.targetValue} ${habit.unitLabel}")
+                        Text(
+                            text = "${item.log?.value ?: 0}/${habit.targetValue} ${habit.unitLabel}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        )
                     }
                 }
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
                 if (!item.linkedMantraText.isNullOrBlank()) {
                     Text(
                         text = "“${item.linkedMantraText}”",
-                        style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -807,11 +969,19 @@ private fun HabitTodayRow(
 
             if (isReordering) {
                 Row {
-                    IconButton(onClick = onMoveUp, enabled = canMoveUp) {
-                        Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up")
+                    IconButton(
+                        onClick = onMoveUp,
+                        enabled = canMoveUp,
+                        modifier = Modifier.size(MontraSpacing.minTouchTarget)
+                    ) {
+                        Icon(Icons.Rounded.ArrowUpward, contentDescription = s.moveUp)
                     }
-                    IconButton(onClick = onMoveDown, enabled = canMoveDown) {
-                        Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down")
+                    IconButton(
+                        onClick = onMoveDown,
+                        enabled = canMoveDown,
+                        modifier = Modifier.size(MontraSpacing.minTouchTarget)
+                    ) {
+                        Icon(Icons.Rounded.ArrowDownward, contentDescription = s.moveDown)
                     }
                 }
             } else {
@@ -819,7 +989,9 @@ private fun HabitTodayRow(
                     GoalType.CHECK -> {
                         IconButton(
                             onClick = onPrimaryTap,
-                            modifier = Modifier.size(48.dp)
+                            modifier = Modifier
+                                .size(MontraSpacing.minTouchTarget)
+                                .scale(checkScale.value)
                         ) {
                             val icon = when (status) {
                                 CompletionStatus.DONE -> Icons.Rounded.CheckCircle
@@ -831,30 +1003,44 @@ private fun HabitTodayRow(
                                 CompletionStatus.DONE -> MontraColors.ForestPrimary
                                 CompletionStatus.SKIPPED -> MontraColors.SkippedAmber
                                 CompletionStatus.SLIP -> MontraColors.SlipRose
-                                else -> MaterialTheme.colorScheme.outline
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
-                            Icon(icon, contentDescription = statusLabel, tint = iconTint)
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = "$statusLabel ${habit.name}",
+                                tint = iconTint,
+                                modifier = Modifier.size(30.dp)
+                            )
                         }
                     }
                     GoalType.DURATION -> {
                         IconButton(
                             onClick = onPrimaryTap,
-                            modifier = Modifier.size(48.dp)
+                            modifier = Modifier
+                                .size(MontraSpacing.minTouchTarget)
+                                .scale(checkScale.value)
                         ) {
                             Icon(
-                                imageVector = if (status == CompletionStatus.DONE) Icons.Rounded.CheckCircle else Icons.Rounded.PlayCircle,
-                                contentDescription = "Start focus timer for ${habit.name}",
-                                tint = if (status == CompletionStatus.DONE) MontraColors.ForestPrimary else tint
+                                imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Rounded.PlayCircle,
+                                contentDescription = "${s.startFocusSession}: ${habit.name}",
+                                tint = if (isDone) MontraColors.ForestPrimary else iconPalette.iconColor,
+                                modifier = Modifier.size(30.dp)
                             )
                         }
                     }
                     GoalType.COUNT -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { onStep(-1) }, modifier = Modifier.size(48.dp)) {
-                                Icon(Icons.Rounded.Remove, contentDescription = "Decrease ${habit.name}")
+                            IconButton(
+                                onClick = { onStep(-1) },
+                                modifier = Modifier.size(MontraSpacing.minTouchTarget)
+                            ) {
+                                Icon(Icons.Rounded.Remove, contentDescription = "${s.moveDown}: ${habit.name}")
                             }
-                            IconButton(onClick = { onStep(+1) }, modifier = Modifier.size(48.dp)) {
-                                Icon(Icons.Rounded.Add, contentDescription = "Increase ${habit.name}")
+                            IconButton(
+                                onClick = { onStep(+1) },
+                                modifier = Modifier.size(MontraSpacing.minTouchTarget)
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = "${s.add}: ${habit.name}")
                             }
                         }
                     }
@@ -873,7 +1059,7 @@ private fun SheetActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = MontraSpacing.minTouchTarget)
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 12.dp),

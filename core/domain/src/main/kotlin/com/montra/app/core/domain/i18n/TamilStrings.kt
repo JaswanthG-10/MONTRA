@@ -1,4 +1,4 @@
-﻿package com.montra.app.core.domain.i18n
+package com.montra.app.core.domain.i18n
 
 object TamilStrings : MontraStrings {
     override val language = MontraLanguage.TAMIL
@@ -9,6 +9,7 @@ object TamilStrings : MontraStrings {
     override val done = "முடிந்தது"
     override val clear = "அழி"
     override val add = "சேர்"
+    override val addedLabel = "சேர்க்கப்பட்டது"
     override val enable = "இயக்கு"
     override val allow = "அனுமதி"
     override val disable = "முடக்கு"
@@ -78,6 +79,8 @@ object TamilStrings : MontraStrings {
     override val slipped = "தவறியது"
     override val pending = "நிலுவையில்"
     override val streakDaysFormat = "%dநாள் தொடர்ச்சி"
+    override val streakOneDay = "1 நாள்"
+    override val streakPluralDaysFormat = "%d நாட்கள்"
     override val toggleDone = "முடிந்ததாக மாற்று"
     override val skipTodayPreserve = "இன்றைக்குத் தவிர் (தொடர்ச்சி காக்கப்படும்)"
     override val logSlip = "தவறியதைப் பதிவு செய்"
@@ -134,12 +137,21 @@ object TamilStrings : MontraStrings {
     override val totalDone = "மொத்த முடிவுகள்"
     override val heatmapTitle = "28-நாள் நாட்காட்டி வரைபடம்"
 
-    override val journeysTitle = "30-நாள் பயணங்கள்"
-    override val journeysSubtitle = "மூன்று-நிலை வழிகாட்டி பழக்கங்கள் — அனைத்தும் இலவசம்"
+    override val journeysTitle = "பயணங்கள்"
+    override val journeysSubtitle = "வழிகாட்டும் பழக்கங்கள். சிறந்த நீ."
+    override val yourGrowthPathLabel = "உங்கள் வளர்ச்சிப் பாதை"
+    override val heroGrowthHeading = "சிறிய அடிகள்.\nபெரிய மாற்றங்கள்."
+    override val heroGrowthDescription = "ஒரு பயணத்தைத் தேர்ந்தெடுத்து இன்றே சிறந்த பழக்கங்களை உருவாக்குங்கள்."
+    override val durationDaysFormat = "%d நாட்கள்"
+    override val openFeaturedJourneyDesc = "சிறப்பு பயணத்தைத் திற"
     override val activeJourneyLabel = "செயலில் உள்ள பயணம்"
     override val guidedProgramsLabel = "வழிகாட்டி திட்டங்கள்"
     override val dayOfFormat = "நாள் %1\$d / %2\$d · %3\$d முடிந்தது"
     override val stageDayFormat = "நிலை %1\$d: %2\$s · நாள் %3\$d"
+    override val stageBannerTitleFormat = "நிலை %1\$d: %2\$s"
+    override val dayPillFormat = "நாள் %d"
+    override val progressMapTitle = "30-நாள் முன்னேற்ற வரைபடம்"
+    override val progressDaysCountFormat = "%1\$d / %2\$d நாட்கள்"
     override val progressMapFormat = "30-நாள் முன்னேற்றம் (%d/30 நாட்கள்)"
     override val todaysJourneyTasks = "இன்றைய பயணப் பணிகள்"
     override val dayCompletedBtnFormat = "நாள் %d முடிந்தது"
@@ -162,11 +174,27 @@ object TamilStrings : MontraStrings {
     override val pause = "இடைநிறுத்து"
     override val linkedHabitLabel = "இணைந்த பழக்கம் (நிமிடங்கள் தானாகப் பதிவாகும்)"
     override val unlinked = "இணைப்பற்றது"
-    override val offlineAmbientTitle = "ஆஃப்லைன் சூழல் ஒலிகள்"
+    override val offlineAmbientTitle = "ஒலிகள் & சூழல்"
     override val offlineAmbientSubtitle = "அனைத்து அமைதி ஒலிகளும் இலவசமாக ஆஃப்லைனில் திறக்கப்பட்டுள்ளன."
     override val volumeFormat = "ஒலி அளவு %d%%"
     override val focusForegroundTitle = "Montra கவனம்"
     override val focusSessionInProgress = "கவன அமர்வு நடைபெறுகிறது"
+    override val focusTimeLabel = "கவன நேரம்"
+    override val startFocusBtn = "கவனம் தொடங்கு"
+    override val resumeFocusBtn = "தொடர்"
+    override val resetTimerDesc = "நேரத்தை மீட்டமை"
+    override val stayFocusedLine = "கவனத்துடன்\nசெயல்படு"
+    override val aCalmerYouLine = "அமைதியான\nநீங்கள்"
+    override val selectDurationTitle = "நேரத்தைத் தேர்ந்தெடு"
+    override val soundsAndAmbientTitle = "ஒலிகள் & சூழல்"
+    override val countdownModeLabel = "கவுண்ட்டவுன்"
+    override val stopwatchModeLabel = "ஸ்டாப்வாட்ச்"
+    override val focusPreferencesTitle = "கவன அமைப்புகள்"
+    override val focusCompleteTitle = "கவனம் முடிந்தது"
+    override val focusCompleteBodyFormat = "%dநி கவன அமர்வு முடிந்தது."
+    override val focusCompleteHabitBodyFormat = "%1\$dநி கவன அமர்வு · %2\$s இல் பதிவானது."
+    override val savedSessionBannerFormat = "%1\$dநி %2\$dவி கவன அமர்வு சேமிக்கப்பட்டது."
+    override val loggedHabitBannerFormat = "%1\$dநி %2\$s இல் பதிவானது."
 
     override val tasksTitle = "பணிகள்"
     override val tasksSubtitle = "உங்கள் அன்றாடத்தை ஒழுங்குபடுத்துங்கள்"
@@ -203,7 +231,25 @@ object TamilStrings : MontraStrings {
     override val checkIns = "பதிவுகள்"
     override val totalRate = "மொத்த விகிதம்"
     override val focusHours = "கவன மணி"
+    override val currentStreakLabel = "தற்போதைய தொடர்ச்சி"
+    override val habitCompletionLabel = "பழக்க நிறைவு"
+    override val insightsTitle = "உள்நோக்குகள்"
+    override val insightGreatConsistencyFormat = "இந்தக் காலத்தில் உங்கள் பழக்கங்களில் %d%% முடித்துள்ளீர்கள்."
+    override val insightBuildingMomentumFormat = "இதுவரை %d%% நிறைவு செய்துள்ளீர்கள் — தொடர்ந்து முன்னேறுங்கள்."
+    override val insightBestDayFormat = "%1\$s உங்கள் சிறந்த நாள் (%2\$d%%)."
+    override val insightRoutineLeadFormat = "உங்கள் %1\$s வழக்கம் %2\$d%% உடன் முன்னணியில் உள்ளது."
+    override val insightFocusHoursFormat = "%1\$dம %2\$dநி ஆழ்ந்த கவனம் பதிவு செய்யப்பட்டுள்ளது."
+    override val insightEmptyTitle = "நடைமுறைத் தொடக்கம்"
+    override val insightEmptySubtitle = "தனிப்பட்ட உள்நோக்குகளைக் காண பழக்கங்களைப் பதிவு செய்யுங்கள்."
     override val achievementsTitle = "சாதனைகள்"
+    override val achievementsSubtitle = "உங்கள் மைல்கற்களும் முன்னேற்றமும்"
+    override val achievementsEncouragingGreat = "மிகச் சிறப்பாகச் செய்கிறீர்கள்!"
+    override val achievementsEncouragingStart = "ஒவ்வொரு சாதனையும் இன்றே தொடங்குகிறது"
+    override val achievementsUnlockedCountFormat = "%2\$d மைல்கற்களில் %1\$d திறக்கப்பட்டது"
+    override val habitStreaksTitle = "பழக்கத் தொடர்ச்சி"
+    override val milestonesTitle = "மைல்கற்கள்"
+    override val specialAchievementsTitle = "சிறப்புச் சாதனைகள்"
+    override val streakProgressDaysFormat = "%1\$d/%2\$d நாட்கள்"
     override val habitBreakdownTitle = "பழக்க விவரம்"
     override val habitBreakdownSubtitleFormat = "%1\$dநாள் தொடர்ச்சி · சிறந்த %2\$dநாள் · %3\$d%%"
 
@@ -337,7 +383,7 @@ object TamilStrings : MontraStrings {
         "streak_3" to LocalizedPair("3-நாள் பொறி", "எந்தப் பழக்கத்திலும் 3-நாள் தொடர்ச்சியை எட்டுங்கள்."),
         "streak_7" to LocalizedPair("7-நாள் தாளம்", "7-நாள் தொடர்ச்சியைத் தக்கவையுங்கள்."),
         "streak_21" to LocalizedPair("21-நாள் ஒழுங்கு", "21-நாள் தொடர்ச்சியைத் தக்கவையுங்கள்."),
-        "streak_30" to LocalizedPair("30-நாள் நங்கூரம்", "30-நாள் தொடர்ச்சியைத் தக்கவையுங்கள்."),
+        "streak_30" to LocalizedPair("30-நாள் தொடர்ச்சி", "30-நாள் தொடர்ச்சியைத் தக்கவையுங்கள்."),
         "streak_100" to LocalizedPair("100-நாள் மைல்கல்", "100-நாள் தொடர்ச்சியைத் தக்கவையுங்கள்."),
         "first_journey" to LocalizedPair("பயண சாதனையாளர்", "உங்கள் முதல் 30-நாள் பயணத்தை முடியுங்கள்."),
         "checkins_100" to LocalizedPair("100 பதிவுகள்", "மொத்தம் 100 பழக்கப் பதிவுகளை முடியுங்கள்."),
@@ -350,7 +396,17 @@ object TamilStrings : MontraStrings {
         "WHITE_NOISE" to "வெள்ளை ஒலி",
         "OCEAN" to "கடல் அலைகள்",
         "FOREST" to "காட்டுத் தென்றல்",
+        "FIREPLACE" to "கணப்பு",
         "BROWN_NOISE" to "பழுப்பு ஒலி"
+    )
+    override val ambientShortByKey = mapOf(
+        "NONE" to "அமைதி",
+        "RAIN" to "மழை",
+        "OCEAN" to "கடல்",
+        "FOREST" to "காடு",
+        "FIREPLACE" to "கணப்பு",
+        "WHITE_NOISE" to "வெள்ளை",
+        "BROWN_NOISE" to "பழுப்பு"
     )
     override val accentNameByKey = mapOf(
         "eucalyptus" to "வனப் பச்சை",

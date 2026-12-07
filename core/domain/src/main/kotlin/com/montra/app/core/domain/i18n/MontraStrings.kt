@@ -13,6 +13,7 @@ interface MontraStrings {
     val done: String
     val clear: String
     val add: String
+    val addedLabel: String
     val enable: String
     val allow: String
     val disable: String
@@ -86,6 +87,8 @@ interface MontraStrings {
     val slipped: String
     val pending: String
     val streakDaysFormat: String
+    val streakOneDay: String
+    val streakPluralDaysFormat: String
     val toggleDone: String
     val skipTodayPreserve: String
     val logSlip: String
@@ -147,10 +150,19 @@ interface MontraStrings {
     // Journeys
     val journeysTitle: String
     val journeysSubtitle: String
+    val yourGrowthPathLabel: String
+    val heroGrowthHeading: String
+    val heroGrowthDescription: String
+    val durationDaysFormat: String
+    val openFeaturedJourneyDesc: String
     val activeJourneyLabel: String
     val guidedProgramsLabel: String
     val dayOfFormat: String
     val stageDayFormat: String
+    val stageBannerTitleFormat: String
+    val dayPillFormat: String
+    val progressMapTitle: String
+    val progressDaysCountFormat: String
     val progressMapFormat: String
     val todaysJourneyTasks: String
     val dayCompletedBtnFormat: String
@@ -179,6 +191,22 @@ interface MontraStrings {
     val volumeFormat: String
     val focusForegroundTitle: String
     val focusSessionInProgress: String
+    val focusTimeLabel: String
+    val startFocusBtn: String
+    val resumeFocusBtn: String
+    val resetTimerDesc: String
+    val stayFocusedLine: String
+    val aCalmerYouLine: String
+    val selectDurationTitle: String
+    val soundsAndAmbientTitle: String
+    val countdownModeLabel: String
+    val stopwatchModeLabel: String
+    val focusPreferencesTitle: String
+    val focusCompleteTitle: String
+    val focusCompleteBodyFormat: String
+    val focusCompleteHabitBodyFormat: String
+    val savedSessionBannerFormat: String
+    val loggedHabitBannerFormat: String
 
     // Tasks
     val tasksTitle: String
@@ -217,7 +245,25 @@ interface MontraStrings {
     val checkIns: String
     val totalRate: String
     val focusHours: String
+    val currentStreakLabel: String
+    val habitCompletionLabel: String
+    val insightsTitle: String
+    val insightGreatConsistencyFormat: String
+    val insightBuildingMomentumFormat: String
+    val insightBestDayFormat: String
+    val insightRoutineLeadFormat: String
+    val insightFocusHoursFormat: String
+    val insightEmptyTitle: String
+    val insightEmptySubtitle: String
     val achievementsTitle: String
+    val achievementsSubtitle: String
+    val achievementsEncouragingGreat: String
+    val achievementsEncouragingStart: String
+    val achievementsUnlockedCountFormat: String
+    val habitStreaksTitle: String
+    val milestonesTitle: String
+    val specialAchievementsTitle: String
+    val streakProgressDaysFormat: String
     val habitBreakdownTitle: String
     val habitBreakdownSubtitleFormat: String
 
@@ -332,8 +378,14 @@ interface MontraStrings {
     val categoryNameBySlug: Map<String, String>
     val achievementInfoById: Map<String, LocalizedPair>
     val ambientSoundByKey: Map<String, String>
+    val ambientShortByKey: Map<String, String>
     val accentNameByKey: Map<String, String>
     val moodTagByKey: Map<String, String>
+
+    fun ambientShortLabel(name: String, fallback: String): String = ambientShortByKey[name] ?: ambientLabel(name, fallback)
+
+    fun formatStreakFriendly(days: Int): String =
+        if (days == 1) streakOneDay else streakPluralDaysFormat.format(days)
 
     fun challengeTitle(id: String, fallback: String): String = challengeInfoById[id]?.title ?: fallback
     fun challengeSubtitle(id: String, fallback: String): String = challengeInfoById[id]?.subtitle ?: fallback

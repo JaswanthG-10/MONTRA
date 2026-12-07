@@ -101,7 +101,9 @@ class TodayViewModel @Inject constructor(
             byDate.values.toList()
         }
 
-        val scheduledForDate = habits.filter { StreakCalculator.isScheduledOn(it.schedule, date) }
+        val scheduledForDate = habits
+            .distinctBy { it.id }
+            .filter { StreakCalculator.isScheduledOn(it.schedule, date) }
         val items = scheduledForDate.map { habit ->
             val habitLogs = mergedLogsByHabit[habit.id].orEmpty()
             val logForDate = optimistic[habit.id to date] ?: habitLogs.firstOrNull { it.localDate == date }

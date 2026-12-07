@@ -24,9 +24,15 @@ object MontraColors {
     val GoldBannerEnd = Color(0xFFFCE4B2)
     val HoneyGold = Color(0xFFF0B43E)
 
-    // Typography Inks
-    val InkPrimary = Color(0xFF1B2A23)
-    val InkSecondary = Color(0xFF64726A)
+    // Typography Inks (WCAG AA >= 4.5:1 verified on Ivory #F7F4EC & CardWhite #FFFFFF)
+    val InkPrimary = Color(0xFF1B2A23)       // ~13.3:1 on Ivory
+    val InkSecondary = Color(0xFF46564E)     // ~6.9:1 on Ivory, ~7.7:1 on CardWhite
+    val SectionLabelInk = Color(0xFF394940)  // ~8.2:1 on Ivory
+    val TaglineInk = Color(0xFF283930)       // ~10.6:1 on sunrise sky/ivory
+    val StreakFlame = Color(0xFFD97236)      // Warm botanical amber-flame
+
+    // Bottom Navigation Pill
+    val ActiveNavPill = Color(0xFFC9DFD0)
 
     // Dark Mode Surfaces (Optional override in Appearance)
     val ObsidianBackground = Color(0xFF121815)
@@ -51,10 +57,27 @@ object MontraColors {
     val SlateBlue = Color(0xFF47697E)
     val Olive = Color(0xFF6B7B45)
     val Coral = Color(0xFFC9655B)
+    val WaterTeal = Color(0xFF26788A)
+
+    // Subtle Category Wash Backgrounds (so cards aren't identical green circles)
+    val WashEucalyptus = Color(0xFFE1EEE7)
+    val WashWater = Color(0xFFDDF0F4)
+    val WashOlive = Color(0xFFECEFD9)
+    val WashTerracotta = Color(0xFFFAECE6)
+    val WashAmber = Color(0xFFFBF1DA)
+    val WashIndigo = Color(0xFFE7ECF6)
+    val WashTeal = Color(0xFFDEF0EE)
+    val WashSlate = Color(0xFFE5EDF2)
+    val WashCoral = Color(0xFFFAE8E6)
 
     // Soft Ambient Card Shadow
     val AmbientShadow = Color(0x141A2E23)
 }
+
+data class HabitIconPalette(
+    val iconColor: Color,
+    val containerColor: Color
+)
 
 data class AccentPreset(
     val key: String,
@@ -84,7 +107,35 @@ object MontraAccents {
         "slate_blue" -> MontraColors.SlateBlue
         "olive" -> MontraColors.Olive
         "coral" -> MontraColors.Coral
+        "water" -> MontraColors.WaterTeal
         else -> MontraColors.Eucalyptus
+    }
+
+    /**
+     * Resolves distinct category/activity icon foreground + soft tinted wash background
+     * so water, walking, sleep, focus, and reflection cards feel visually distinct.
+     */
+    fun habitIconPalette(iconKey: String, colorToken: String): HabitIconPalette {
+        val effectiveToken = when {
+            iconKey == "water" && colorToken == "eucalyptus" -> "water"
+            iconKey == "walk" && colorToken == "eucalyptus" -> "olive"
+            iconKey == "moon" && colorToken == "eucalyptus" -> "indigo_mist"
+            iconKey == "sun" && colorToken == "eucalyptus" -> "amber_sand"
+            iconKey == "lotus" && colorToken == "eucalyptus" -> "sage_teal"
+            iconKey == "no_phone" && colorToken == "eucalyptus" -> "slate_blue"
+            else -> colorToken
+        }
+        return when (effectiveToken) {
+            "water" -> HabitIconPalette(MontraColors.WaterTeal, MontraColors.WashWater)
+            "olive" -> HabitIconPalette(MontraColors.Olive, MontraColors.WashOlive)
+            "terracotta" -> HabitIconPalette(MontraColors.Terracotta, MontraColors.WashTerracotta)
+            "amber_sand" -> HabitIconPalette(MontraColors.AmberSand, MontraColors.WashAmber)
+            "indigo_mist" -> HabitIconPalette(MontraColors.IndigoMist, MontraColors.WashIndigo)
+            "sage_teal" -> HabitIconPalette(MontraColors.SageTeal, MontraColors.WashTeal)
+            "slate_blue" -> HabitIconPalette(MontraColors.SlateBlue, MontraColors.WashSlate)
+            "coral" -> HabitIconPalette(MontraColors.Coral, MontraColors.WashCoral)
+            else -> HabitIconPalette(MontraColors.Eucalyptus, MontraColors.WashEucalyptus)
+        }
     }
 }
 
@@ -97,6 +148,7 @@ object MontraSpacing {
     val xl = 32.dp
     val xxl = 48.dp
     val minTouchTarget = 48.dp
+    val listBottomClearance = 108.dp
     val cardCorner = 24.dp
     val bannerCorner = 22.dp
     val quickTileCorner = 18.dp
