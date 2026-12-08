@@ -5,10 +5,13 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -26,6 +29,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,6 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import java.time.LocalTime
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.montra.app.core.designsystem.components.*
@@ -82,6 +89,14 @@ fun TodayScreen(
     val showPinnedDivider by remember {
         derivedStateOf {
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 24
+        }
+    }
+
+    var currentHour by remember { mutableIntStateOf(LocalTime.now().hour) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            currentHour = LocalTime.now().hour
+            delay(60_000L)
         }
     }
 
@@ -175,10 +190,12 @@ fun TodayScreen(
                     // Collapsible Sunrise Hero + Progress Card (tight vertical rhythm without dead space)
                     item(key = "hero_progress") {
                         Column(modifier = Modifier.fillMaxWidth()) {
+                            val isLight = MaterialTheme.colorScheme.background == MontraColors.IvoryCanvas
+                            val scrimColor = MaterialTheme.colorScheme.background
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 148.dp)
+                                    .heightIn(min = 152.dp)
                                     .graphicsLayer {
                                         alpha = heroParallaxAlpha
                                         translationY = if (listState.firstVisibleItemIndex == 0) {
@@ -188,13 +205,28 @@ fun TodayScreen(
                             ) {
                                 SunriseHeroArtwork(modifier = Modifier.matchParentSize())
 
+                                Box(
+                                    modifier = Modifier
+                                        .matchParentSize()
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                colors = listOf(
+                                                    scrimColor.copy(alpha = if (isLight) 0.90f else 0.85f),
+                                                    scrimColor.copy(alpha = if (isLight) 0.72f else 0.65f),
+                                                    scrimColor.copy(alpha = 0.08f)
+                                                )
+                                            )
+                                        )
+                                )
+
                                 Column(
                                     modifier = Modifier
-                                        .fillMaxWidth(0.62f)
+                                        .fillMaxWidth(0.66f)
                                         .padding(
                                             start = MontraSpacing.md,
-                                            top = 4.dp,
-                                            bottom = 24.dp
+                                            top = 6.dp,
+                                            bottom = 22.dp,
+                                            end = 8.dp
                                         )
                                         .clickable(onClick = onOpenMantraHub)
                                 ) {
@@ -203,15 +235,15 @@ fun TodayScreen(
                                         .takeIf { it.isNotEmpty() && it != "Friend" }
                                         ?: s.defaultDisplayName
                                     Text(
-                                        text = "${DateFormatters.greetingForHour(strings = s)},\n$shownName!",
+                                        text = "${DateFormatters.greetingForHour(hour = currentHour, strings = s)},\n$shownName!",
                                         style = MaterialTheme.typography.headlineMedium,
-                                        color = MontraColors.InkPrimary
+                                        color = MaterialTheme.colorScheme.onBackground
                                     )
                                     Spacer(Modifier.height(6.dp))
                                     Text(
                                         text = state.activeMantra?.text ?: s.tapSetMantra,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MontraColors.TaglineInk,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 3,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -357,19 +389,23 @@ fun TodayScreen(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = MontraSpacing.md),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                            .padding(horizontal = MontraSpacing.md, vertical = 2.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
                                             text = s.timeOfDayLabel(group.name),
                                             style = MontraTextStyles.sectionTimeLabel,
-                                            color = MontraColors.SectionLabelInk
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        HorizontalDivider(
+                                            modifier = Modifier.weight(1f),
+                                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
                                         )
                                         if (visible.size > 1) {
                                             TextButton(
                                                 onClick = { viewModel.toggleReorderMode(group) },
-                                                modifier = Modifier.defaultMinSize(minHeight = MontraSpacing.minTouchTarget)
+                                                modifier = Modifier.defaultMinSize(minHeight = 36.dp)
                                             ) {
                                                 Text(
                                                     text = if (state.reorderingGroup == group) s.done else s.reorder,
@@ -421,53 +457,83 @@ fun TodayScreen(
                         }
                     }
 
-                    // Quick Actions 4-Tile Grid
+                    // Quick Actions 3-Column Icon-Tile Grid (Add Habit · Focus · Add Task)
                     item(key = "quick_actions") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = MontraSpacing.md, vertical = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(MontraSpacing.sm)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    Icons.Rounded.Bolt,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(s.quickActions, style = MaterialTheme.typography.titleMedium)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Bolt,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = s.quickActions,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onBackground
+                                    )
+                                }
+                                TextButton(
+                                    onClick = { showMoreSheet = true },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.defaultMinSize(minHeight = 36.dp)
+                                ) {
+                                    Text(
+                                        text = s.moreAction,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp)
                             ) {
                                 QuickActionTile(
-                                    icon = Icons.Rounded.Add,
-                                    label = s.addTaskAction,
-                                    onClick = onOpenTasks,
+                                    icon = Icons.Rounded.CheckCircle,
+                                    label = s.addHabitShortAction,
+                                    iconBackground = MontraColors.SageWash,
+                                    iconTint = MontraColors.ForestPrimary,
+                                    onClick = {
+                                        haptics.performCheckOff()
+                                        onAddHabit()
+                                    },
                                     modifier = Modifier.weight(1f)
                                 )
                                 QuickActionTile(
-                                    icon = Icons.Rounded.PlayArrow,
+                                    icon = Icons.Rounded.Timer,
                                     label = s.focusAction,
-                                    onClick = { onLaunchTimerForHabit(-1L) },
+                                    iconBackground = MontraColors.WashLavender,
+                                    iconTint = MontraColors.LavenderAccent,
+                                    onClick = {
+                                        haptics.performCheckOff()
+                                        onLaunchTimerForHabit(-1L)
+                                    },
                                     modifier = Modifier.weight(1f)
                                 )
                                 QuickActionTile(
-                                    icon = Icons.Rounded.BarChart,
-                                    label = s.viewStatsAction,
-                                    onClick = onOpenStats,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                QuickActionTile(
-                                    icon = Icons.Rounded.MoreHoriz,
-                                    label = s.moreAction,
-                                    onClick = { showMoreSheet = true },
+                                    icon = Icons.Rounded.Checklist,
+                                    label = s.addTaskAction,
+                                    iconBackground = MontraColors.SoftMintCompleted,
+                                    iconTint = MontraColors.DoneGreen,
+                                    onClick = {
+                                        haptics.performCheckOff()
+                                        onOpenTasks()
+                                    },
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -685,43 +751,82 @@ fun TodayScreen(
 private fun QuickActionTile(
     icon: ImageVector,
     label: String,
+    iconBackground: Color,
+    iconTint: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(MontraSpacing.quickTileCorner)
+    val isLight = MaterialTheme.colorScheme.background == MontraColors.IvoryCanvas
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "quick_action_press_scale"
+    )
+    val shape = RoundedCornerShape(20.dp)
     Surface(
         modifier = modifier
-            .defaultMinSize(minHeight = 90.dp)
-            .shadow(6.dp, shape, ambientColor = MontraColors.AmbientShadow, spotColor = MontraColors.AmbientShadow)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .defaultMinSize(minHeight = 96.dp)
+            .shadow(
+                elevation = if (pressed) 1.dp else 3.dp,
+                shape = shape,
+                ambientColor = MontraColors.AmbientShadow,
+                spotColor = MontraColors.AmbientShadow
+            )
             .clip(shape)
-            .clickable(onClick = onClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(bounded = true),
+                onClick = onClick
+            ),
         shape = shape,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (pressed) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+            else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+        ),
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        if (isLight) iconBackground
+                        else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = if (isLight) iconTint else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 16.sp
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -848,11 +953,18 @@ private fun HabitTodayRow(
     }
 
     val shape = RoundedCornerShape(MontraSpacing.cardCorner)
+    val isLight = MaterialTheme.colorScheme.background == MontraColors.IvoryCanvas
+    val cardBg = if (isDone && isLight) {
+        MontraColors.SoftMintCompleted.copy(alpha = 0.55f)
+    } else if (isDone) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(cardAlpha)
-            .shadow(6.dp, shape, ambientColor = MontraColors.AmbientShadow, spotColor = MontraColors.AmbientShadow)
             .clip(shape)
             .combinedClickable(
                 onClick = { if (!isReordering) onPrimaryTap() },
@@ -869,7 +981,12 @@ private fun HabitTodayRow(
                 }
             },
         shape = shape,
-        color = MaterialTheme.colorScheme.surface
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isDone) MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+            else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+        ),
+        color = cardBg
     ) {
         Row(
             modifier = Modifier
@@ -914,7 +1031,7 @@ private fun HabitTodayRow(
                     Text(
                         text = statusLabel,
                         style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = if (isDone) FontWeight.Medium else FontWeight.Normal
+                            fontWeight = if (isDone) FontWeight.SemiBold else FontWeight.Medium
                         ),
                         color = if (isDone) MontraColors.DoneGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.CenterVertically)
@@ -952,6 +1069,22 @@ private fun HabitTodayRow(
                             text = "${item.log?.value ?: 0}/${habit.targetValue} ${habit.unitLabel}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        )
+                    }
+                    val firstReminder = habit.reminders.firstOrNull { it.isEnabled }
+                    if (firstReminder != null) {
+                        Text(
+                            text = DateFormatters.formatMinutesOfDay(firstReminder.timeMinutes, s),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        )
+                    } else {
+                        Text(
+                            text = s.timeOfDayLabel(habit.timeOfDay.name),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                             modifier = Modifier.align(Alignment.CenterVertically)
                         )
                     }

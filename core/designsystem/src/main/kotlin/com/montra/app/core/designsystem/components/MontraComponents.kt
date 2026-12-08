@@ -3,6 +3,7 @@ package com.montra.app.core.designsystem.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,13 +50,17 @@ fun MontraCard(
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 8.dp,
+                elevation = 2.dp,
                 shape = shape,
                 ambientColor = MontraColors.AmbientShadow,
                 spotColor = MontraColors.AmbientShadow
             ),
         shape = shape,
         color = containerColor,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+        ),
         tonalElevation = 0.dp
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)

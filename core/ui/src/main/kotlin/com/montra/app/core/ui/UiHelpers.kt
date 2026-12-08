@@ -66,9 +66,10 @@ object DateFormatters {
         date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
 
     fun greetingForHour(hour: Int = java.time.LocalTime.now().hour, strings: MontraStrings = EnglishStrings): String = when (hour) {
-        in 4..11 -> strings.goodMorning
+        in 5..11 -> strings.goodMorning
         in 12..16 -> strings.goodAfternoon
-        else -> strings.goodEvening
+        in 17..20 -> strings.goodEvening
+        else -> strings.goodNight
     }
 
     fun formatMinutesOfDay(minutes: Int, strings: MontraStrings = EnglishStrings): String {

@@ -33,7 +33,7 @@ import com.montra.app.core.designsystem.components.*
 import com.montra.app.core.designsystem.icons.MontraIcons
 import com.montra.app.core.designsystem.theme.MontraAccents
 import com.montra.app.core.designsystem.theme.MontraColors
-import com.montra.app.core.designsystem.theme.MontraEditorialSerif
+import com.montra.app.core.designsystem.theme.MontraPlusJakartaSans
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.domain.i18n.MontraStrings
 import com.montra.app.core.ui.LocalStrings
@@ -119,8 +119,9 @@ fun StatsScreen(
                             Text(
                                 text = s.statsTitle,
                                 style = MaterialTheme.typography.headlineMedium.copy(
-                                    fontFamily = MontraEditorialSerif,
-                                    fontSize = 28.sp
+                                    fontFamily = MontraPlusJakartaSans,
+                                    fontSize = 26.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                             )
                             Text(
@@ -391,7 +392,7 @@ fun StatsScreen(
             ) {
                 Text(
                     text = s.insightsTitle,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = MontraEditorialSerif)
+                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = MontraPlusJakartaSans)
                 )
                 insights.forEach { insight ->
                     Surface(

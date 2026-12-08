@@ -24,9 +24,19 @@ import com.montra.app.core.designsystem.icons.MontraLeafMark
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.designsystem.theme.MontraTheme
+import com.montra.app.core.domain.i18n.MontraI18n
+import com.montra.app.core.domain.model.FrequencyType
+import com.montra.app.core.domain.model.GoalType
+import com.montra.app.core.domain.model.Habit
+import com.montra.app.core.domain.model.HabitPolarity
+import com.montra.app.core.domain.model.HabitSchedule
 import com.montra.app.core.domain.model.ThemeMode
+import com.montra.app.core.domain.model.TimeOfDayGroup
 import com.montra.app.core.domain.model.UserSettings
+import com.montra.app.core.domain.repository.HabitRepository
 import com.montra.app.core.domain.repository.SettingsRepository
+import java.time.LocalDate
+import kotlinx.coroutines.flow.first
 import com.montra.app.core.ui.LocalStrings
 import com.montra.app.core.ui.MontraLocalizedStrings
 import com.montra.app.navigation.MontraNavHost
@@ -49,7 +59,8 @@ data class MainUiState(
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val habitRepository: HabitRepository
 ) : ViewModel() {
     private val isSaving = MutableStateFlow(false)
 
@@ -83,22 +94,85 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun completeOnboardingTargets(targets: Set<String>, onSaved: () -> Unit) {
+    fun saveOnboardingTargets(targets: Set<String>, onSaved: () -> Unit) {
         if (targets.isEmpty() || isSaving.value) return
         viewModelScope.launch {
             isSaving.value = true
             try {
                 settingsRepository.updateSettings {
-                    it.copy(
-                        onboardingTargets = targets,
-                        hasCompletedOnboarding = true
-                    )
+                    it.copy(onboardingTargets = targets)
                 }
                 onSaved()
             } finally {
                 isSaving.value = false
             }
         }
+    }
+
+    fun completeOnboardingGoals(goalKeys: Set<String>, onSaved: () -> Unit) {
+        val selected = goalKeys.take(5)
+        if (selected.isEmpty() || isSaving.value) return
+        viewModelScope.launch {
+            isSaving.value = true
+            try {
+                val settings = settingsRepository.getSettings()
+                val strings = MontraI18n.forTag(settings.languageTag)
+                val existingHabits = habitRepository.observeActiveHabits().first()
+                val existingNames = existingHabits.map { it.name.trim().lowercase() }.toMutableSet()
+                val today = LocalDate.now()
+
+                selected.forEach { key ->
+                    val template = buildOnboardingGoalHabit(key, strings, today) ?: return@forEach
+                    val normalized = template.name.trim().lowercase()
+                    if (existingNames.add(normalized)) {
+                        habitRepository.saveHabit(template)
+                    }
+                }
+                settingsRepository.updateSettings {
+                    it.copy(hasCompletedOnboarding = true)
+                }
+                onSaved()
+            } finally {
+                isSaving.value = false
+            }
+        }
+    }
+
+    private fun buildOnboardingGoalHabit(
+        key: String,
+        s: com.montra.app.core.domain.i18n.MontraStrings,
+        startDate: LocalDate
+    ): Habit? {
+        data class Spec(
+            val name: String,
+            val iconKey: String,
+            val colorToken: String,
+            val timeOfDay: TimeOfDayGroup
+        )
+        val spec = when (key) {
+            "exercise" -> Spec(s.goalExercise, "run", "terracotta", TimeOfDayGroup.MORNING)
+            "read_books" -> Spec(s.goalReadBooks, "book", "amber_sand", TimeOfDayGroup.EVENING)
+            "drink_water" -> Spec(s.goalDrinkWater, "water", "water", TimeOfDayGroup.MORNING)
+            "learn_new" -> Spec(s.goalLearnNew, "compass", "indigo_mist", TimeOfDayGroup.AFTERNOON)
+            "meditate" -> Spec(s.goalMeditate, "lotus", "sage_teal", TimeOfDayGroup.MORNING)
+            "track_expenses" -> Spec(s.goalTrackExpenses, "journal", "olive", TimeOfDayGroup.EVENING)
+            "complete_daily_tasks" -> Spec(s.goalCompleteDailyTasks, "spark", "eucalyptus", TimeOfDayGroup.AFTERNOON)
+            "improve_sleep" -> Spec(s.goalImproveSleep, "moon", "indigo_mist", TimeOfDayGroup.EVENING)
+            else -> return null
+        }
+        return Habit(
+            name = spec.name,
+            polarity = HabitPolarity.BUILD,
+            iconKey = spec.iconKey,
+            colorToken = spec.colorToken,
+            timeOfDay = spec.timeOfDay,
+            goalType = GoalType.CHECK,
+            targetValue = 1,
+            schedule = HabitSchedule(
+                frequencyType = FrequencyType.EVERY_DAY,
+                startDate = startDate
+            )
+        )
     }
 }
 
@@ -133,7 +207,8 @@ class MainActivity : AppCompatActivity() {
                             isSavingOnboarding = uiState.isSavingOnboarding,
                             onWelcomeCompleted = { welcomeCompleted = true },
                             onSaveOnboardingName = mainViewModel::saveOnboardingName,
-                            onCompleteOnboardingTargets = mainViewModel::completeOnboardingTargets
+                            onSaveOnboardingTargets = mainViewModel::saveOnboardingTargets,
+                            onCompleteOnboardingGoals = mainViewModel::completeOnboardingGoals
                         )
                         if (needsPin) {
                             PinLockGate(

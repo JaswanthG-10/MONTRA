@@ -49,7 +49,7 @@ import com.montra.app.core.designsystem.components.JourneyTaskMiniArtwork
 import com.montra.app.core.designsystem.components.MontraBotanicalBackdrop
 import com.montra.app.core.designsystem.components.MontraCard
 import com.montra.app.core.designsystem.theme.MontraColors
-import com.montra.app.core.designsystem.theme.MontraEditorialSerif
+import com.montra.app.core.designsystem.theme.MontraPlusJakartaSans
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.domain.model.Challenge
 import com.montra.app.core.domain.model.ChallengeProgress
@@ -103,8 +103,8 @@ fun JourneysScreen(
                         Text(
                             text = s.journeysTitle,
                             style = MaterialTheme.typography.headlineLarge.copy(
-                                fontFamily = MontraEditorialSerif,
-                                fontSize = 30.sp,
+                                fontFamily = MontraPlusJakartaSans,
+                                fontSize = 27.sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             color = MaterialTheme.colorScheme.onBackground
@@ -262,15 +262,18 @@ private fun GrowthPathHeroBanner(
         onClick = onClick,
         shape = heroShape,
         color = Color.Transparent,
-        shadowElevation = 4.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isLight) Color(0xFFD0E4D8) else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+        ),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 172.dp)
+            .heightIn(min = 168.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 172.dp)
+                .heightIn(min = 168.dp)
                 .clip(heroShape)
                 .background(Brush.horizontalGradient(gradientColors))
         ) {
@@ -279,9 +282,24 @@ private fun GrowthPathHeroBanner(
                 modifier = Modifier.matchParentSize()
             )
 
+            val scrimBase = gradientColors.first()
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                scrimBase.copy(alpha = 0.94f),
+                                scrimBase.copy(alpha = 0.80f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+
             Column(
                 modifier = Modifier
-                    .fillMaxWidth(0.62f)
+                    .fillMaxWidth(0.60f)
                     .padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {

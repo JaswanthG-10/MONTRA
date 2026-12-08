@@ -28,7 +28,7 @@ import com.montra.app.core.designsystem.components.*
 import com.montra.app.core.designsystem.icons.MontraIcons
 import com.montra.app.core.designsystem.theme.MontraAccents
 import com.montra.app.core.designsystem.theme.MontraColors
-import com.montra.app.core.designsystem.theme.MontraEditorialSerif
+import com.montra.app.core.designsystem.theme.MontraPlusJakartaSans
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.ui.LocalStrings
 
@@ -80,8 +80,9 @@ fun AchievementsScreen(
                         Text(
                             text = s.achievementsTitle,
                             style = MaterialTheme.typography.headlineMedium.copy(
-                                fontFamily = MontraEditorialSerif,
-                                fontSize = 26.sp
+                                fontFamily = MontraPlusJakartaSans,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -112,7 +113,7 @@ fun AchievementsScreen(
                         Text(
                             text = if (unlockedCount > 0) s.achievementsEncouragingGreat else s.achievementsEncouragingStart,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontFamily = MontraEditorialSerif,
+                                fontFamily = MontraPlusJakartaSans,
                                 fontWeight = FontWeight.Bold
                             ),
                             textAlign = TextAlign.Center

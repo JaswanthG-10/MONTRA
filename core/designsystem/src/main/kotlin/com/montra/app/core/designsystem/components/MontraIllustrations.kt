@@ -94,55 +94,54 @@ fun SunriseHeroArtwork(
                     Color(0xFFF6D693).copy(alpha = 0.72f),
                     Color(0xFFF6D693).copy(alpha = 0.0f)
                 ),
-                center = Offset(w * 0.80f, h * 0.34f),
-                radius = h * 0.45f
+                center = Offset(w * 0.84f, h * 0.30f),
+                radius = h * 0.44f
             ),
-            radius = h * 0.45f,
-            center = Offset(w * 0.80f, h * 0.34f)
+            radius = h * 0.44f,
+            center = Offset(w * 0.84f, h * 0.30f)
         )
         drawCircle(
-            color = Color(0xFFF3CA7A).copy(alpha = 0.82f),
-            radius = h * 0.15f,
-            center = Offset(w * 0.80f, h * 0.34f)
+            color = Color(0xFFF3CA7A).copy(alpha = 0.84f),
+            radius = h * 0.14f,
+            center = Offset(w * 0.84f, h * 0.30f)
         )
 
-        // Distant mist ridge (kept lower on left so multi-line greetings stay on bright sky)
+        // Distant mist ridge (pushed low and right so left greeting sits cleanly above skyline)
         val farRidge = Path().apply {
-            moveTo(0f, h * 0.78f)
-            lineTo(w * 0.30f, h * 0.72f)
-            lineTo(w * 0.52f, h * 0.74f)
-            lineTo(w * 0.74f, h * 0.48f)
-            lineTo(w, h * 0.64f)
+            moveTo(0f, h * 0.88f)
+            lineTo(w * 0.38f, h * 0.82f)
+            lineTo(w * 0.58f, h * 0.78f)
+            lineTo(w * 0.78f, h * 0.46f)
+            lineTo(w, h * 0.60f)
             lineTo(w, h)
             lineTo(0f, h)
             close()
         }
-        drawPath(farRidge, color = Color(0xFFB5C7BD).copy(alpha = 0.55f))
+        drawPath(farRidge, color = Color(0xFFB5C7BD).copy(alpha = 0.48f))
 
         // Mid sage ridge
         val midRidge = Path().apply {
-            moveTo(0f, h * 0.84f)
-            lineTo(w * 0.28f, h * 0.74f)
-            lineTo(w * 0.62f, h * 0.62f)
-            lineTo(w, h * 0.76f)
+            moveTo(w * 0.18f, h)
+            lineTo(w * 0.44f, h * 0.82f)
+            lineTo(w * 0.70f, h * 0.62f)
+            lineTo(w, h * 0.74f)
             lineTo(w, h)
-            lineTo(0f, h)
             close()
         }
-        drawPath(midRidge, color = Color(0xFF7D9A89).copy(alpha = 0.75f))
+        drawPath(midRidge, color = Color(0xFF7D9A89).copy(alpha = 0.68f))
 
         // Foreground cliff boulder on right
         val cliff = Path().apply {
-            moveTo(w * 0.46f, h)
-            cubicTo(w * 0.54f, h * 0.78f, w * 0.72f, h * 0.72f, w, h * 0.78f)
+            moveTo(w * 0.56f, h)
+            cubicTo(w * 0.62f, h * 0.78f, w * 0.76f, h * 0.70f, w, h * 0.76f)
             lineTo(w, h)
             close()
         }
         drawPath(cliff, color = MontraColors.ForestPrimary)
 
         // Tranquil seated figure on the overlook
-        val personX = w * 0.70f
-        val personY = h * 0.64f
+        val personX = w * 0.77f
+        val personY = h * 0.62f
         // Torso
         drawRoundRect(
             color = Color(0xFF28434F),
@@ -755,36 +754,36 @@ fun GrowthPathHeroArtwork(
         val w = size.width
         val h = size.height
 
-        // Soft glowing sun behind left hill
+        // Soft glowing sun positioned behind right hill
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
                     if (darkTheme) Color(0x44F7D87C) else Color(0xCCFCE79C),
                     Color.Transparent
                 ),
-                center = Offset(w * 0.62f, h * 0.28f),
-                radius = w * 0.24f
+                center = Offset(w * 0.72f, h * 0.28f),
+                radius = w * 0.22f
             ),
-            radius = w * 0.24f,
-            center = Offset(w * 0.62f, h * 0.28f)
+            radius = w * 0.22f,
+            center = Offset(w * 0.72f, h * 0.28f)
         )
         drawCircle(
             color = if (darkTheme) Color(0x66F5D87B) else Color(0xFFF6E199),
-            radius = w * 0.115f,
-            center = Offset(w * 0.62f, h * 0.28f)
+            radius = w * 0.105f,
+            center = Offset(w * 0.72f, h * 0.28f)
         )
 
-        // Subtle puffy clouds
+        // Subtle puffy clouds kept on right side
         val cloudColor = if (darkTheme) Color(0x22FFFFFF) else Color(0xAAFFFFFF)
-        drawOval(cloudColor, topLeft = Offset(w * 0.36f, h * 0.16f), size = Size(w * 0.17f, h * 0.09f))
-        drawOval(cloudColor, topLeft = Offset(w * 0.42f, h * 0.13f), size = Size(w * 0.13f, h * 0.09f))
-        drawOval(cloudColor, topLeft = Offset(w * 0.80f, h * 0.16f), size = Size(w * 0.16f, h * 0.08f))
+        drawOval(cloudColor, topLeft = Offset(w * 0.56f, h * 0.15f), size = Size(w * 0.15f, h * 0.08f))
+        drawOval(cloudColor, topLeft = Offset(w * 0.61f, h * 0.12f), size = Size(w * 0.11f, h * 0.08f))
+        drawOval(cloudColor, topLeft = Offset(w * 0.84f, h * 0.15f), size = Size(w * 0.14f, h * 0.07f))
 
-        // Far pale-mint horizon hill
+        // Far pale-mint horizon hill pushed right so left text stays clear
         val farHill = Path().apply {
-            moveTo(w * 0.22f, h)
-            cubicTo(w * 0.35f, h * 0.50f, w * 0.56f, h * 0.38f, w * 0.72f, h * 0.52f)
-            cubicTo(w * 0.85f, h * 0.62f, w * 0.94f, h * 0.46f, w, h * 0.50f)
+            moveTo(w * 0.44f, h)
+            cubicTo(w * 0.54f, h * 0.58f, w * 0.68f, h * 0.42f, w * 0.80f, h * 0.52f)
+            cubicTo(w * 0.89f, h * 0.58f, w * 0.95f, h * 0.46f, w, h * 0.49f)
             lineTo(w, h)
             close()
         }
@@ -795,9 +794,9 @@ fun GrowthPathHeroArtwork(
 
         // Foreground rolling summit hill on the right
         val mainHill = Path().apply {
-            moveTo(w * 0.38f, h)
-            cubicTo(w * 0.48f, h * 0.58f, w * 0.66f, h * 0.22f, w * 0.79f, h * 0.21f)
-            cubicTo(w * 0.90f, h * 0.20f, w * 0.96f, h * 0.30f, w, h * 0.36f)
+            moveTo(w * 0.56f, h)
+            cubicTo(w * 0.62f, h * 0.62f, w * 0.74f, h * 0.24f, w * 0.84f, h * 0.22f)
+            cubicTo(w * 0.92f, h * 0.21f, w * 0.97f, h * 0.30f, w, h * 0.36f)
             lineTo(w, h)
             close()
         }
@@ -812,10 +811,10 @@ fun GrowthPathHeroArtwork(
             )
         )
 
-        // Soft front-left meadow ridge
+        // Soft front-right meadow ridge
         val frontRidge = Path().apply {
-            moveTo(w * 0.24f, h)
-            cubicTo(w * 0.36f, h * 0.76f, w * 0.55f, h * 0.80f, w * 0.70f, h)
+            moveTo(w * 0.48f, h)
+            cubicTo(w * 0.56f, h * 0.80f, w * 0.68f, h * 0.82f, w * 0.78f, h)
             close()
         }
         drawPath(
@@ -823,14 +822,14 @@ fun GrowthPathHeroArtwork(
             color = if (darkTheme) Color(0xFF315C46) else Color(0xFF8EC2A5)
         )
 
-        // Winding S-curved pathway from foreground up to summit
+        // Winding S-curved pathway up to summit on right third
         val roadPath = Path().apply {
-            moveTo(w * 0.54f, h)
-            cubicTo(w * 0.50f, h * 0.78f, w * 0.78f, h * 0.72f, w * 0.74f, h * 0.53f)
-            cubicTo(w * 0.71f, h * 0.40f, w * 0.81f, h * 0.32f, w * 0.79f, h * 0.22f)
-            lineTo(w * 0.815f, h * 0.22f)
-            cubicTo(w * 0.85f, h * 0.33f, w * 0.76f, h * 0.41f, w * 0.81f, h * 0.54f)
-            cubicTo(w * 0.87f, h * 0.74f, w * 0.64f, h * 0.81f, w * 0.69f, h)
+            moveTo(w * 0.67f, h)
+            cubicTo(w * 0.65f, h * 0.78f, w * 0.84f, h * 0.72f, w * 0.81f, h * 0.53f)
+            cubicTo(w * 0.79f, h * 0.40f, w * 0.86f, h * 0.32f, w * 0.84f, h * 0.23f)
+            lineTo(w * 0.86f, h * 0.23f)
+            cubicTo(w * 0.89f, h * 0.33f, w * 0.83f, h * 0.41f, w * 0.86f, h * 0.54f)
+            cubicTo(w * 0.91f, h * 0.74f, w * 0.75f, h * 0.81f, w * 0.79f, h)
             close()
         }
         drawPath(
@@ -844,13 +843,13 @@ fun GrowthPathHeroArtwork(
             )
         )
 
-        // Small rounded botanical trees on hills
+        // Botanical trees positioned cleanly on right hillslopes (>= 0.64f) away from text column
         val treeTrunks = Color(0xFF476953)
         val trees = listOf(
-            Triple(0.51f, 0.56f, 0.085f),
-            Triple(0.60f, 0.40f, 0.055f),
-            Triple(0.69f, 0.29f, 0.045f),
-            Triple(0.91f, 0.46f, 0.082f)
+            Triple(0.64f, 0.58f, 0.068f),
+            Triple(0.71f, 0.42f, 0.050f),
+            Triple(0.77f, 0.30f, 0.042f),
+            Triple(0.93f, 0.46f, 0.072f)
         )
         trees.forEach { (tx, ty, r) ->
             val cx = w * tx
@@ -871,9 +870,9 @@ fun GrowthPathHeroArtwork(
         }
 
         // Summit flagpole + fluttering green flag
-        val poleX = w * 0.80f
-        val baseY = h * 0.225f
-        val topY = h * 0.07f
+        val poleX = w * 0.85f
+        val baseY = h * 0.23f
+        val topY = h * 0.08f
         drawLine(
             color = if (darkTheme) Color(0xFF9AC9AF) else Color(0xFF1D4A39),
             start = Offset(poleX, baseY),

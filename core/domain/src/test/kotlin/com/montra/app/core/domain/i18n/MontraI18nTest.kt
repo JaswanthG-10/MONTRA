@@ -30,6 +30,13 @@ class MontraI18nTest {
             assertThat(s.tasksTitle).isNotEmpty()
             assertThat(s.statsTitle).isNotEmpty()
             assertThat(s.focusTitle).isNotEmpty()
+            assertThat(s.goodMorning).isNotEmpty()
+            assertThat(s.goodAfternoon).isNotEmpty()
+            assertThat(s.goodEvening).isNotEmpty()
+            assertThat(s.goodNight).isNotEmpty()
+            assertThat(s.customDurationBtn).isNotEmpty()
+            assertThat(s.todaysFocusTitle).isNotEmpty()
+            assertThat(s.onboardingDailyGoalsTitle).isNotEmpty()
             journeyIds.forEach { id ->
                 assertThat(s.challengeInfoById[id]?.title).isNotNull()
                 assertThat(s.challengeInfoById[id]?.title).isNotEmpty()

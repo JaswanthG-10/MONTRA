@@ -25,6 +25,9 @@ data class FocusUiState(
     val isRunning: Boolean = false,
     val linkedHabitId: Long? = null,
     val habits: List<Habit> = emptyList(),
+    val recentSessions: List<FocusSession> = emptyList(),
+    val todaySessionCount: Int = 0,
+    val todayFocusMinutes: Int = 0,
     val selectedSound: AmbientSound = AmbientSound.NONE,
     val isSoundPlaying: Boolean = false,
     val soundVolume: Float = 0.55f,
@@ -63,9 +66,18 @@ class FocusViewModel @Inject constructor(
     private val _state = MutableStateFlow(FocusUiState())
     val uiState: StateFlow<FocusUiState> = combine(
         _state,
-        habitRepository.observeActiveHabits()
-    ) { s, habits ->
-        s.copy(habits = habits)
+        habitRepository.observeActiveHabits(),
+        focusRepository.observeRecentSessions(30)
+    ) { s, habits, sessions ->
+        val today = LocalDate.now()
+        val todaySessions = sessions.filter { it.localDate == today }
+        val todayMinutes = (todaySessions.sumOf { it.actualSeconds } / 60).coerceAtLeast(0)
+        s.copy(
+            habits = habits,
+            recentSessions = sessions.take(6),
+            todaySessionCount = todaySessions.size,
+            todayFocusMinutes = todayMinutes
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FocusUiState())
 
     fun selectInitialHabit(habitId: Long?) {
@@ -90,9 +102,34 @@ class FocusViewModel @Inject constructor(
 
     fun setPresetMinutes(minutes: Int) {
         if (_state.value.isRunning) return
+        val clamped = minutes.coerceIn(1, 240)
         accumulatedSecondsBeforeRun = 0
         runStartElapsedMs = 0L
-        _state.update { it.copy(targetSeconds = minutes * 60, elapsedSeconds = 0, lastLoggedBanner = null) }
+        _state.update {
+            it.copy(
+                mode = FocusMode.COUNTDOWN,
+                targetSeconds = clamped * 60,
+                elapsedSeconds = 0,
+                lastLoggedBanner = null
+            )
+        }
+    }
+
+    fun setCustomDuration(hours: Int, minutes: Int): Boolean {
+        if (_state.value.isRunning) return false
+        val totalMinutes = hours * 60 + minutes
+        if (totalMinutes !in 1..240) return false
+        accumulatedSecondsBeforeRun = 0
+        runStartElapsedMs = 0L
+        _state.update {
+            it.copy(
+                mode = FocusMode.COUNTDOWN,
+                targetSeconds = totalMinutes * 60,
+                elapsedSeconds = 0,
+                lastLoggedBanner = null
+            )
+        }
+        return true
     }
 
     fun linkHabit(habitId: Long?) {

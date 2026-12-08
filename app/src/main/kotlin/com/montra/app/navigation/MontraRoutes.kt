@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object WelcomeRoute
 @Serializable data object OnboardingNameRoute
 @Serializable data object OnboardingTargetRoute
+@Serializable data object OnboardingGoalsRoute
 @Serializable data object TodayRoute
 @Serializable data object JourneysRoute
 @Serializable data class FocusRoute(val habitId: Long? = null)

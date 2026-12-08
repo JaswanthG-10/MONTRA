@@ -73,13 +73,16 @@ fun PresetLibraryScreen(
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = s.back)
                 }
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(s.addAHabitTitle, style = MaterialTheme.typography.headlineSmall)
                     Text(
                         s.addAHabitSubtitle,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+                TextButton(onClick = onBack) {
+                    Text(s.done, style = MaterialTheme.typography.labelLarge)
                 }
             }
 

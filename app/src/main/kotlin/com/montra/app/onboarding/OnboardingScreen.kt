@@ -20,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -35,10 +36,13 @@ import androidx.compose.ui.unit.sp
 import com.montra.app.core.designsystem.components.OnboardingBotanicalFrame
 import com.montra.app.core.designsystem.components.OnboardingTargetArtwork
 import com.montra.app.core.designsystem.components.WelcomeSceneryArtwork
+import com.montra.app.core.designsystem.icons.MontraIcons
 import com.montra.app.core.designsystem.icons.MontraLeafMark
+import com.montra.app.core.designsystem.theme.MontraAccents
 import com.montra.app.core.designsystem.theme.MontraColors
-import com.montra.app.core.designsystem.theme.MontraEditorialSerif
+import com.montra.app.core.designsystem.theme.MontraPlusJakartaSans
 import com.montra.app.core.designsystem.theme.MontraSpacing
+import com.montra.app.core.domain.model.TimeOfDayGroup
 import com.montra.app.core.ui.LocalStrings
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -99,9 +103,9 @@ fun WelcomeScreen(
             Text(
                 text = s.welcomeTaglineHeadline,
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontFamily = MontraEditorialSerif,
-                    fontSize = 27.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontFamily = MontraPlusJakartaSans,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
                 ),
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center
@@ -176,9 +180,9 @@ fun OnboardingNameScreen(
                 Text(
                     text = s.onboardingAskNameTitle,
                     style = MaterialTheme.typography.displaySmall.copy(
-                        fontFamily = MontraEditorialSerif,
-                        fontSize = 34.sp,
-                        lineHeight = 40.sp,
+                        fontFamily = MontraPlusJakartaSans,
+                        fontSize = 32.sp,
+                        lineHeight = 38.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = MaterialTheme.colorScheme.primary,
@@ -397,9 +401,9 @@ fun OnboardingTargetScreen(
                 Text(
                     text = s.onboardingAskTargetTitle,
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        fontFamily = MontraEditorialSerif,
-                        fontSize = 30.sp,
-                        lineHeight = 35.sp,
+                        fontFamily = MontraPlusJakartaSans,
+                        fontSize = 29.sp,
+                        lineHeight = 34.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = MaterialTheme.colorScheme.primary,
@@ -493,6 +497,307 @@ fun OnboardingTargetScreen(
                 }
 
                 OnboardingStepDots(activeStep = 2)
+            }
+        }
+    }
+}
+
+private data class OnboardingGoalOption(
+    val key: String,
+    val label: String,
+    val iconKey: String,
+    val colorToken: String,
+    val timeOfDay: TimeOfDayGroup
+)
+
+private const val MAX_ONBOARDING_GOALS = 5
+
+/**
+ * Page 4: Multi-task selection screen ("Select your daily goals.")
+ * Lets new users choose 1 to 5 starter daily habits before entering the Main Dashboard.
+ */
+@Composable
+fun OnboardingGoalsScreen(
+    isSaving: Boolean,
+    onBack: (() -> Unit)?,
+    onCompleteGoals: (Set<String>) -> Unit
+) {
+    val s = LocalStrings.current
+    val isLight = MaterialTheme.colorScheme.background == MontraColors.IvoryCanvas
+    var selectedGoals by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showHint by remember { mutableStateOf(false) }
+
+    val options = remember(s) {
+        listOf(
+            OnboardingGoalOption("exercise", s.goalExercise, "run", "terracotta", TimeOfDayGroup.MORNING),
+            OnboardingGoalOption("read_books", s.goalReadBooks, "book", "amber_sand", TimeOfDayGroup.EVENING),
+            OnboardingGoalOption("drink_water", s.goalDrinkWater, "water", "water", TimeOfDayGroup.MORNING),
+            OnboardingGoalOption("learn_new", s.goalLearnNew, "compass", "indigo_mist", TimeOfDayGroup.AFTERNOON),
+            OnboardingGoalOption("meditate", s.goalMeditate, "lotus", "sage_teal", TimeOfDayGroup.MORNING),
+            OnboardingGoalOption("track_expenses", s.goalTrackExpenses, "journal", "olive", TimeOfDayGroup.EVENING),
+            OnboardingGoalOption("complete_daily_tasks", s.goalCompleteDailyTasks, "spark", "eucalyptus", TimeOfDayGroup.AFTERNOON),
+            OnboardingGoalOption("improve_sleep", s.goalImproveSleep, "moon", "indigo_mist", TimeOfDayGroup.EVENING)
+        )
+    }
+
+    val limitReached = selectedGoals.size >= MAX_ONBOARDING_GOALS
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        OnboardingBotanicalFrame(
+            darkTheme = !isLight,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = MontraSpacing.md, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    if (onBack != null) {
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .size(48.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isLight) Color(0xFFE3ECE4)
+                                        else MaterialTheme.colorScheme.surfaceVariant
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = s.back,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                    MontraBrandHeader(modifier = Modifier.align(Alignment.Center))
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                Text(
+                    text = s.onboardingDailyGoalsTitle,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontFamily = MontraPlusJakartaSans,
+                        fontSize = 26.sp,
+                        lineHeight = 32.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = s.onboardingDailyGoalsSubtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                Surface(
+                    shape = RoundedCornerShape(MontraSpacing.pillCorner),
+                    color = if (limitReached) {
+                        if (isLight) MontraColors.WashLavender else MaterialTheme.colorScheme.secondaryContainer
+                    } else if (selectedGoals.isNotEmpty()) {
+                        if (isLight) MontraColors.SoftMintCompleted else MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    border = BorderStroke(
+                        1.dp,
+                        if (limitReached) MontraColors.LavenderAccent.copy(alpha = 0.45f)
+                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+                    )
+                ) {
+                    Text(
+                        text = s.onboardingGoalsSelectedFormat.format(selectedGoals.size, MAX_ONBOARDING_GOALS),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (limitReached) MontraColors.LavenderAccent else MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                }
+
+                if (limitReached) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = s.onboardingGoalsMaxHint.format(MAX_ONBOARDING_GOALS),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    options.forEach { option ->
+                        val isSelected = option.key in selectedGoals
+                        val isEnabled = isSelected || !limitReached
+                        val palette = MontraAccents.habitIconPalette(option.iconKey, option.colorToken)
+                        Surface(
+                            onClick = {
+                                if (!isEnabled) return@Surface
+                                showHint = false
+                                selectedGoals = if (isSelected) {
+                                    selectedGoals - option.key
+                                } else if (selectedGoals.size < MAX_ONBOARDING_GOALS) {
+                                    selectedGoals + option.key
+                                } else {
+                                    selectedGoals
+                                }
+                            },
+                            enabled = isEnabled,
+                            shape = RoundedCornerShape(18.dp),
+                            color = when {
+                                isSelected && isLight -> MontraColors.SoftMintCompleted.copy(alpha = 0.72f)
+                                isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.60f)
+                                else -> MaterialTheme.colorScheme.surface
+                            },
+                            border = if (isSelected) {
+                                BorderStroke(1.6.dp, MaterialTheme.colorScheme.primary)
+                            } else {
+                                BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .alpha(if (isEnabled) 1f else 0.48f)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(CircleShape)
+                                        .background(palette.containerColor),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = MontraIcons.resolve(option.iconKey),
+                                        contentDescription = null,
+                                        tint = palette.iconColor,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = option.label,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = s.timeOfDayLabel(option.timeOfDay.name),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                                        .border(
+                                            width = 1.6.dp,
+                                            color = if (isSelected) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.outline,
+                                            shape = CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (showHint && selectedGoals.isEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = s.onboardingGoalsRequiredHint,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MontraColors.SlipRose,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 18.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                Button(
+                    onClick = {
+                        if (selectedGoals.isEmpty()) {
+                            showHint = true
+                        } else if (!isSaving) {
+                            onCompleteGoals(selectedGoals)
+                        }
+                    },
+                    enabled = selectedGoals.isNotEmpty() && !isSaving,
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = if (isLight) Color(0xFFDCE5DE) else MaterialTheme.colorScheme.surfaceVariant,
+                        disabledContentColor = if (isLight) Color(0xFF566A60) else MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                ) {
+                    Text(
+                        text = s.continueBtn,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                OnboardingStepDots(activeStep = 3)
             }
         }
     }
@@ -595,10 +900,10 @@ private fun MontraBrandHeader(modifier: Modifier = Modifier) {
         Text(
             text = LocalStrings.current.appName.uppercase(),
             style = MaterialTheme.typography.titleLarge.copy(
-                fontFamily = MontraEditorialSerif,
-                fontSize = 20.sp,
+                fontFamily = MontraPlusJakartaSans,
+                fontSize = 19.sp,
                 letterSpacing = 2.5.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Bold
             ),
             color = MaterialTheme.colorScheme.primary
         )
@@ -608,7 +913,7 @@ private fun MontraBrandHeader(modifier: Modifier = Modifier) {
 @Composable
 private fun OnboardingStepDots(
     activeStep: Int,
-    totalSteps: Int = 3
+    totalSteps: Int = 4
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),

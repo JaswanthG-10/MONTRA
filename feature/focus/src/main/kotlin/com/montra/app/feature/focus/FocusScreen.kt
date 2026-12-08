@@ -42,11 +42,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.montra.app.core.designsystem.components.*
 import com.montra.app.core.designsystem.icons.MontraLeafMark
 import com.montra.app.core.designsystem.theme.MontraColors
-import com.montra.app.core.designsystem.theme.MontraEditorialSerif
+import com.montra.app.core.designsystem.theme.MontraPlusJakartaSans
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.domain.model.FocusMode
 import com.montra.app.core.ui.LocalStrings
 import com.montra.app.core.ui.rememberMontraHaptics
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -73,12 +76,18 @@ fun FocusScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = rememberMontraHaptics(true)
     val shownSeconds = state.displaySeconds
-    val mins = shownSeconds / 60
+    val hours = shownSeconds / 3600
+    val mins = (shownSeconds % 3600) / 60
     val secs = shownSeconds % 60
-    val formatted = "%02d:%02d".format(mins, secs)
+    val formatted = if (hours > 0) {
+        "%d:%02d:%02d".format(hours, mins, secs)
+    } else {
+        "%02d:%02d".format(mins, secs)
+    }
 
     var showPreferencesSheet by remember { mutableStateOf(false) }
     var showAllSoundsSheet by remember { mutableStateOf(false) }
+    var showCustomDurationSheet by remember { mutableStateOf(false) }
 
     MontraBotanicalBackdrop {
         Column(
@@ -150,8 +159,9 @@ fun FocusScreen(
                         Text(
                             text = s.mindfulLiving,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontFamily = MontraEditorialSerif,
-                                fontSize = 20.sp
+                                fontFamily = MontraPlusJakartaSans,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold
                             ),
                             color = MontraColors.InkPrimary
                         )
@@ -318,13 +328,15 @@ fun FocusScreen(
 
                     MontraCard(
                         cornerRadius = 22.dp,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
                     ) {
+                        val presetMinutes = listOf(10, 15, 25, 45)
+                        val isCustomActive = presetMinutes.none { it * 60 == state.targetSeconds }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            listOf(10, 15, 25, 45).forEach { minutes ->
+                            presetMinutes.forEach { minutes ->
                                 val selected = state.targetSeconds == minutes * 60
                                 val bg = if (selected) MontraColors.ForestPrimary else MaterialTheme.colorScheme.surfaceVariant
                                 val fg = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
@@ -349,6 +361,52 @@ fun FocusScreen(
                                         )
                                     }
                                 }
+                            }
+                        }
+
+                        Spacer(Modifier.height(10.dp))
+
+                        val customBg = if (isCustomActive) {
+                            MontraColors.ForestPrimary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
+                        }
+                        val customFg = if (isCustomActive) Color.White else MaterialTheme.colorScheme.onSurface
+                        val customLabel = if (isCustomActive) {
+                            "${s.customDurationBtn} · ${state.targetSeconds / 60}m"
+                        } else {
+                            s.customDurationBtn
+                        }
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 42.dp)
+                                .clip(RoundedCornerShape(MontraSpacing.pillCorner))
+                                .clickable(enabled = !state.isRunning) {
+                                    haptics.performCheckOff()
+                                    showCustomDurationSheet = true
+                                },
+                            shape = RoundedCornerShape(MontraSpacing.pillCorner),
+                            color = customBg
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Tune,
+                                    contentDescription = null,
+                                    tint = customFg,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = customLabel,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = customFg,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
@@ -376,8 +434,9 @@ fun FocusScreen(
                         Text(
                             text = s.soundsAndAmbientTitle,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontFamily = MontraEditorialSerif,
-                                fontSize = 19.sp
+                                fontFamily = MontraPlusJakartaSans,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold
                             ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -460,41 +519,133 @@ fun FocusScreen(
                 }
             }
 
-            // 6. Clean Linked Habit Selector Card below Sounds (preserves auto-logging seamlessly)
-            if (state.habits.isNotEmpty()) {
-                MontraCard(cornerRadius = 22.dp, contentPadding = PaddingValues(16.dp)) {
+            // 6. Focus History & Today's Summary Card (replaces Linked Habit UI while preserving DB)
+            MontraCard(cornerRadius = 22.dp, contentPadding = PaddingValues(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Link,
+                            imageVector = Icons.Rounded.History,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                         Text(
-                            text = s.linkedHabitLabel,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = s.todaysFocusTitle,
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
-                    Spacer(Modifier.height(10.dp))
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Surface(
+                        shape = RoundedCornerShape(MontraSpacing.pillCorner),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                     ) {
-                        MontraPillChip(
-                            label = s.unlinked,
-                            selected = state.linkedHabitId == null,
-                            onClick = { viewModel.linkHabit(null) }
+                        Text(
+                            text = s.focusSessionsCountFormat.format(state.todaySessionCount, state.todayFocusMinutes),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
-                        state.habits.forEach { h ->
-                            MontraPillChip(
-                                label = h.name,
-                                selected = state.linkedHabitId == h.id,
-                                onClick = { viewModel.linkHabit(h.id) }
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                if (state.recentSessions.isEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Spa,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = s.focusEmptyHistoryTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = s.focusEmptyHistorySubtitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else {
+                    val timeFmt = remember { DateTimeFormatter.ofPattern("hh:mm a") }
+                    state.recentSessions.forEachIndexed { index, session ->
+                        val durationText = if (session.actualSeconds >= 60) {
+                            s.focusMinutesFormat.format(session.actualSeconds / 60)
+                        } else {
+                            "${session.actualSeconds}s"
+                        }
+                        val sessionTitle = if (session.mode == FocusMode.COUNTDOWN) {
+                            s.countdownModeLabel
+                        } else {
+                            s.stopwatchModeLabel
+                        }
+                        val endedTime = remember(session.endedAtMs) {
+                            Instant.ofEpochMilli(session.endedAtMs)
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalTime()
+                                .format(timeFmt)
+                        }
+                        if (index > 0) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(MontraColors.SoftMintCompleted),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (session.mode == FocusMode.COUNTDOWN) Icons.Rounded.Timer else Icons.Rounded.AvTimer,
+                                    contentDescription = null,
+                                    tint = MontraColors.DoneGreen,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "$sessionTitle · $durationText",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "${session.localDate} · $endedTime",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = s.completed,
+                                tint = MontraColors.DoneGreen,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
@@ -503,12 +654,129 @@ fun FocusScreen(
         }
     }
 
-    // Preferences Bottom Sheet (Switch Countdown <-> Stopwatch + Select Linked Habit)
+    // Custom Duration Bottom Sheet (Hours + Minutes with validation: 1..240 minutes)
+    if (showCustomDurationSheet) {
+        val currentMins = (state.targetSeconds / 60).coerceIn(1, 240)
+        var pickedHours by remember(showCustomDurationSheet) { mutableIntStateOf(currentMins / 60) }
+        var pickedMinutes by remember(showCustomDurationSheet) { mutableIntStateOf(currentMins % 60) }
+        val totalMinutes = pickedHours * 60 + pickedMinutes
+        val isValid = totalMinutes in 1..240
+
+        ModalBottomSheet(onDismissRequest = { showCustomDurationSheet = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = MontraSpacing.md, vertical = MontraSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(s.customDurationTitle, style = MaterialTheme.typography.headlineSmall)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    DurationStepperBox(
+                        label = s.hoursLabel,
+                        value = pickedHours,
+                        onDecrement = { if (pickedHours > 0) pickedHours-- },
+                        onIncrement = { if (pickedHours < 4) pickedHours++ },
+                        canDecrement = pickedHours > 0,
+                        canIncrement = pickedHours < 4,
+                        modifier = Modifier.weight(1f)
+                    )
+                    DurationStepperBox(
+                        label = s.minutesLabel,
+                        value = pickedMinutes,
+                        onDecrement = {
+                            if (pickedMinutes >= 5) pickedMinutes -= 5
+                            else if (pickedMinutes > 0) pickedMinutes--
+                        },
+                        onIncrement = {
+                            pickedMinutes = (pickedMinutes + 5).coerceAtMost(59)
+                        },
+                        canDecrement = pickedMinutes > 0,
+                        canIncrement = pickedMinutes < 59,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                // Quick 1-minute fine steppers & quick presets
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(5, 20, 60, 90, 120).forEach { quickMin ->
+                        val active = totalMinutes == quickMin
+                        MontraPillChip(
+                            label = if (quickMin >= 60) "${quickMin / 60}h${if (quickMin % 60 > 0) "${quickMin % 60}" else ""}" else "${quickMin}m",
+                            selected = active,
+                            onClick = {
+                                pickedHours = quickMin / 60
+                                pickedMinutes = quickMin % 60
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (isValid) MontraColors.SoftMintCompleted.copy(alpha = 0.7f)
+                    else MontraColors.WashCoral,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = if (isValid) s.selectedDurationFormat.format(totalMinutes)
+                        else s.customDurationInvalidError,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        color = if (isValid) MontraColors.DoneGreen else MontraColors.SlipRose,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { showCustomDurationSheet = false },
+                        shape = RoundedCornerShape(MontraSpacing.pillCorner),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                    ) {
+                        Text(s.cancel)
+                    }
+                    Button(
+                        onClick = {
+                            if (viewModel.setCustomDuration(pickedHours, pickedMinutes)) {
+                                haptics.performCheckOff()
+                                showCustomDurationSheet = false
+                            }
+                        },
+                        enabled = isValid,
+                        shape = RoundedCornerShape(MontraSpacing.pillCorner),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                    ) {
+                        Text(s.applyDurationBtn)
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+
+    // Preferences Bottom Sheet (Switch Countdown <-> Stopwatch)
     if (showPreferencesSheet) {
         ModalBottomSheet(onDismissRequest = { showPreferencesSheet = false }) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = MontraSpacing.md, vertical = MontraSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -524,27 +792,6 @@ fun FocusScreen(
                         selected = state.mode == FocusMode.STOPWATCH,
                         onClick = { viewModel.setMode(FocusMode.STOPWATCH) }
                     )
-                }
-                if (state.habits.isNotEmpty()) {
-                    Text(s.linkedHabitLabel, style = MaterialTheme.typography.labelLarge)
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        MontraPillChip(
-                            label = s.unlinked,
-                            selected = state.linkedHabitId == null,
-                            onClick = { viewModel.linkHabit(null) }
-                        )
-                        state.habits.forEach { h ->
-                            MontraPillChip(
-                                label = h.name,
-                                selected = state.linkedHabitId == h.id,
-                                onClick = { viewModel.linkHabit(h.id) }
-                            )
-                        }
-                    }
                 }
                 Spacer(Modifier.height(16.dp))
             }
@@ -666,9 +913,9 @@ private fun FocusTimerRingDisplay(
                 Text(
                     text = formattedTime,
                     style = MaterialTheme.typography.displaySmall.copy(
-                        fontFamily = com.montra.app.core.designsystem.theme.MontraBodyFont,
+                        fontFamily = MontraPlusJakartaSans,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 36.sp,
+                        fontSize = if (formattedTime.length > 5) 28.sp else 36.sp,
                         fontFeatureSettings = "tnum"
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
@@ -813,5 +1060,64 @@ private fun AmbientSoundTile(
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
+    }
+}
+
+@Composable
+private fun DurationStepperBox(
+    label: String,
+    value: Int,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    canDecrement: Boolean,
+    canIncrement: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                IconButton(
+                    onClick = onDecrement,
+                    enabled = canDecrement,
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Icon(Icons.Rounded.Remove, contentDescription = null)
+                }
+                Text(
+                    text = "%02d".format(value),
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontFeatureSettings = "tnum",
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                IconButton(
+                    onClick = onIncrement,
+                    enabled = canIncrement,
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = null)
+                }
+            }
+        }
     }
 }

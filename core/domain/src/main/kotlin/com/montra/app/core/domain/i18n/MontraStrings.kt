@@ -29,6 +29,7 @@ interface MontraStrings {
     val goodMorning: String
     val goodAfternoon: String
     val goodEvening: String
+    val goodNight: String
     val todayLabel: String
     val yesterdayLabel: String
     val previousWeek: String
@@ -65,6 +66,7 @@ interface MontraStrings {
     val calmStartSubtitle: String
     val addHabitBtn: String
     val quickActions: String
+    val addHabitShortAction: String
     val addTaskAction: String
     val focusAction: String
     val viewStatsAction: String
@@ -201,6 +203,18 @@ interface MontraStrings {
     val soundsAndAmbientTitle: String
     val countdownModeLabel: String
     val stopwatchModeLabel: String
+    val customDurationBtn: String
+    val customDurationTitle: String
+    val hoursLabel: String
+    val minutesLabel: String
+    val selectedDurationFormat: String
+    val customDurationInvalidError: String
+    val applyDurationBtn: String
+    val todaysFocusTitle: String
+    val focusSessionsCountFormat: String
+    val focusEmptyHistoryTitle: String
+    val focusEmptyHistorySubtitle: String
+    val focusMinutesFormat: String
     val focusPreferencesTitle: String
     val focusCompleteTitle: String
     val focusCompleteBodyFormat: String
@@ -362,6 +376,19 @@ interface MontraStrings {
     val targetReduceStress: String
     val targetStayFit: String
     val targetSelfImprovement: String
+    val onboardingDailyGoalsTitle: String
+    val onboardingDailyGoalsSubtitle: String
+    val onboardingGoalsSelectedFormat: String
+    val onboardingGoalsRequiredHint: String
+    val onboardingGoalsMaxHint: String
+    val goalExercise: String
+    val goalReadBooks: String
+    val goalDrinkWater: String
+    val goalLearnNew: String
+    val goalMeditate: String
+    val goalTrackExpenses: String
+    val goalCompleteDailyTasks: String
+    val goalImproveSleep: String
     val welcomeBackTitle: String
     val enterPinPrompt: String
     val incorrectPinError: String

@@ -45,6 +45,7 @@ import com.montra.app.feature.stats.AchievementsScreen
 import com.montra.app.feature.stats.StatsScreen
 import com.montra.app.feature.tasks.TasksScreen
 import com.montra.app.feature.today.TodayScreen
+import com.montra.app.onboarding.OnboardingGoalsScreen
 import com.montra.app.onboarding.OnboardingNameScreen
 import com.montra.app.onboarding.OnboardingTargetScreen
 import com.montra.app.onboarding.PrivacyPolicyScreen
@@ -64,7 +65,8 @@ fun MontraNavHost(
     isSavingOnboarding: Boolean,
     onWelcomeCompleted: () -> Unit,
     onSaveOnboardingName: (String, onSaved: () -> Unit) -> Unit,
-    onCompleteOnboardingTargets: (Set<String>, onSaved: () -> Unit) -> Unit
+    onSaveOnboardingTargets: (Set<String>, onSaved: () -> Unit) -> Unit,
+    onCompleteOnboardingGoals: (Set<String>, onSaved: () -> Unit) -> Unit
 ) {
     val s = LocalStrings.current
     val navController = rememberNavController()
@@ -141,6 +143,7 @@ fun MontraNavHost(
                                 onWelcomeCompleted()
                                 val target = when {
                                     settings.hasCompletedOnboarding -> TodayRoute
+                                    settings.hasEnteredName && settings.displayName.isNotBlank() && settings.onboardingTargets.isNotEmpty() -> OnboardingGoalsRoute
                                     settings.hasEnteredName && settings.displayName.isNotBlank() -> OnboardingTargetRoute
                                     else -> OnboardingNameRoute
                                 }
@@ -173,7 +176,24 @@ fun MontraNavHost(
                                 }
                             },
                             onCompleteTargets = { targets ->
-                                onCompleteOnboardingTargets(targets) {
+                                onSaveOnboardingTargets(targets) {
+                                    navController.navigate(OnboardingGoalsRoute)
+                                }
+                            }
+                        )
+                    }
+                    composable<OnboardingGoalsRoute> {
+                        OnboardingGoalsScreen(
+                            isSaving = isSavingOnboarding,
+                            onBack = {
+                                if (!navController.popBackStack()) {
+                                    navController.navigate(OnboardingTargetRoute) {
+                                        popUpTo<OnboardingGoalsRoute> { inclusive = true }
+                                    }
+                                }
+                            },
+                            onCompleteGoals = { goalKeys ->
+                                onCompleteOnboardingGoals(goalKeys) {
                                     navController.navigate(TodayRoute) {
                                         popUpTo(0) { inclusive = true }
                                     }
@@ -224,7 +244,7 @@ fun MontraNavHost(
                             onBack = { navController.popBackStack() },
                             onCreateCustom = { navController.navigate(HabitEditorRoute()) },
                             onCustomizePreset = { presetId -> navController.navigate(HabitEditorRoute(presetId = presetId)) },
-                            onPresetQuickAdded = { navController.popBackStack(TodayRoute, inclusive = false) }
+                            onPresetQuickAdded = {}
                         )
                     }
                     composable<HabitEditorRoute> { entry ->
