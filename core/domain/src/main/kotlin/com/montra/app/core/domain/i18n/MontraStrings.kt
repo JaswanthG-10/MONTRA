@@ -345,6 +345,23 @@ interface MontraStrings {
     val continueBtn: String
     val enableRemindersStartBtn: String
     val notNowBtn: String
+    val welcomeTaglineHeadline: String
+    val welcomeTaglineSubtitle: String
+    val onboardingAskNameTitle: String
+    val onboardingAskNameSubtitle: String
+    val onboardingEnterNameHint: String
+    val onboardingNameRequiredError: String
+    val nextBtn: String
+    val onboardingAskTargetTitle: String
+    val onboardingAskTargetSubtitle: String
+    val onboardingTargetRequiredHint: String
+    val letsGoBtn: String
+    val targetBeMoreProductive: String
+    val targetBuildHealthyHabits: String
+    val targetSaveMoney: String
+    val targetReduceStress: String
+    val targetStayFit: String
+    val targetSelfImprovement: String
     val welcomeBackTitle: String
     val enterPinPrompt: String
     val incorrectPinError: String

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -31,26 +32,71 @@ import com.montra.app.core.ui.MontraLocalizedStrings
 import com.montra.app.navigation.MontraNavHost
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+data class MainUiState(
+    val isSettingsLoaded: Boolean = false,
+    val isSavingOnboarding: Boolean = false,
+    val settings: UserSettings = UserSettings()
+)
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
-    val settings: StateFlow<UserSettings> = settingsRepository.observeSettings()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())
+    private val isSaving = MutableStateFlow(false)
 
-    fun completeOnboarding(displayName: String) {
+    val uiState: StateFlow<MainUiState> = combine(
+        settingsRepository.observeSettings().map { true to it },
+        isSaving
+    ) { (loaded, settings), saving ->
+        MainUiState(
+            isSettingsLoaded = loaded,
+            isSavingOnboarding = saving,
+            settings = settings
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainUiState())
+
+    fun saveOnboardingName(displayName: String, onSaved: () -> Unit) {
+        val cleanName = displayName.trim()
+        if (cleanName.isBlank() || isSaving.value) return
         viewModelScope.launch {
-            settingsRepository.updateSettings {
-                it.copy(
-                    hasCompletedOnboarding = true,
-                    displayName = displayName.trim().ifBlank { it.displayName }
-                )
+            isSaving.value = true
+            try {
+                settingsRepository.updateSettings {
+                    it.copy(
+                        displayName = cleanName,
+                        hasEnteredName = true
+                    )
+                }
+                onSaved()
+            } finally {
+                isSaving.value = false
+            }
+        }
+    }
+
+    fun completeOnboardingTargets(targets: Set<String>, onSaved: () -> Unit) {
+        if (targets.isEmpty() || isSaving.value) return
+        viewModelScope.launch {
+            isSaving.value = true
+            try {
+                settingsRepository.updateSettings {
+                    it.copy(
+                        onboardingTargets = targets,
+                        hasCompletedOnboarding = true
+                    )
+                }
+                onSaved()
+            } finally {
+                isSaving.value = false
             }
         }
     }
@@ -64,27 +110,37 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             val mainViewModel: MainViewModel = hiltViewModel()
-            val settings by mainViewModel.settings.collectAsStateWithLifecycle()
+            val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+            val settings = uiState.settings
             val darkTheme = when (settings.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            var unlocked by remember { mutableStateOf(false) }
-            val needsPin = settings.appLockEnabled && !settings.pinCode.isNullOrBlank() && !unlocked
+            var welcomeCompleted by rememberSaveable { mutableStateOf(false) }
+            var unlocked by rememberSaveable { mutableStateOf(false) }
+            val needsPin = welcomeCompleted &&
+                settings.appLockEnabled &&
+                !settings.pinCode.isNullOrBlank() &&
+                !unlocked
 
             MontraLocalizedStrings(languageTag = settings.languageTag) {
                 MontraTheme(darkTheme = darkTheme, accentKey = settings.accentKey) {
-                    if (needsPin) {
-                        PinLockGate(
-                            expectedPin = settings.pinCode.orEmpty(),
-                            onUnlocked = { unlocked = true }
-                        )
-                    } else {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         MontraNavHost(
-                            hasCompletedOnboarding = settings.hasCompletedOnboarding,
-                            onCompleteOnboarding = mainViewModel::completeOnboarding
+                            settings = settings,
+                            isSettingsLoaded = uiState.isSettingsLoaded,
+                            isSavingOnboarding = uiState.isSavingOnboarding,
+                            onWelcomeCompleted = { welcomeCompleted = true },
+                            onSaveOnboardingName = mainViewModel::saveOnboardingName,
+                            onCompleteOnboardingTargets = mainViewModel::completeOnboardingTargets
                         )
+                        if (needsPin) {
+                            PinLockGate(
+                                expectedPin = settings.pinCode.orEmpty(),
+                                onUnlocked = { unlocked = true }
+                            )
+                        }
                     }
                 }
             }

@@ -1245,3 +1245,320 @@ fun JourneyTaskMiniArtwork(
         }
     }
 }
+
+/**
+ * Nature-inspired mountain, lake, pine forest, and sunrise scenery for the Welcome splash screen.
+ * Contains no characters, paired with botanical corner foliage.
+ */
+@Composable
+fun WelcomeSceneryArtwork(
+    darkTheme: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+
+        // Warm glowing morning sun
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    if (darkTheme) Color(0x66F8D87B) else Color(0xFFF6DF96),
+                    Color.Transparent
+                ),
+                center = Offset(w * 0.42f, h * 0.24f),
+                radius = w * 0.36f
+            ),
+            radius = w * 0.36f,
+            center = Offset(w * 0.42f, h * 0.24f)
+        )
+        drawCircle(
+            color = if (darkTheme) Color(0x88F8D87B) else Color(0xFFF3D47E),
+            radius = w * 0.14f,
+            center = Offset(w * 0.42f, h * 0.24f)
+        )
+
+        // Far layered sage mountain silhouettes
+        val farMt = Path().apply {
+            moveTo(0f, h * 0.48f)
+            lineTo(w * 0.24f, h * 0.26f)
+            lineTo(w * 0.48f, h * 0.37f)
+            lineTo(w * 0.68f, h * 0.17f)
+            lineTo(w * 0.90f, h * 0.35f)
+            lineTo(w, h * 0.30f)
+            lineTo(w, h * 0.56f)
+            lineTo(0f, h * 0.56f)
+            close()
+        }
+        drawPath(farMt, color = if (darkTheme) Color(0xFF284638) else Color(0xFFC5DDD0))
+
+        val midMt = Path().apply {
+            moveTo(0f, h * 0.50f)
+            lineTo(w * 0.18f, h * 0.34f)
+            lineTo(w * 0.42f, h * 0.44f)
+            lineTo(w * 0.67f, h * 0.22f)
+            lineTo(w * 0.88f, h * 0.42f)
+            lineTo(w, h * 0.39f)
+            lineTo(w, h * 0.56f)
+            lineTo(0f, h * 0.56f)
+            close()
+        }
+        drawPath(
+            midMt,
+            brush = Brush.verticalGradient(
+                colors = if (darkTheme) listOf(Color(0xFF315644), Color(0xFF223D30))
+                else listOf(Color(0xFF9EBFA9), Color(0xFF83AA91))
+            )
+        )
+
+        // Subtle birds in sky
+        val birdColor = if (darkTheme) Color(0xFF9EC4B0) else Color(0xFF537263)
+        listOf(
+            Offset(w * 0.72f, h * 0.14f) to w * 0.045f,
+            Offset(w * 0.79f, h * 0.18f) to w * 0.035f,
+            Offset(w * 0.85f, h * 0.13f) to w * 0.030f
+        ).forEach { (pt, span) ->
+            val bird = Path().apply {
+                moveTo(pt.x - span, pt.y + span * 0.2f)
+                quadraticTo(pt.x - span * 0.45f, pt.y - span * 0.35f, pt.x, pt.y)
+                quadraticTo(pt.x + span * 0.45f, pt.y - span * 0.35f, pt.x + span, pt.y + span * 0.2f)
+            }
+            drawPath(bird, color = birdColor, style = Stroke(width = 2.6f, cap = StrokeCap.Round))
+        }
+
+        // Tranquil lake reflection surface
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = if (darkTheme) listOf(Color(0xFF1F382E), Color(0xFF29493C), Color(0xFF172B23))
+                else listOf(Color(0xFFCDE2D6), Color(0xFFDFEFE4), Color(0xFFB5D2BE))
+            ),
+            topLeft = Offset(0f, h * 0.52f),
+            size = Size(w, h * 0.36f)
+        )
+
+        // Soft sunlit water shimmer reflection bands
+        val shimmerColor = if (darkTheme) Color(0x44F6DF96) else Color(0xBBFAF2D4)
+        listOf(0.56f to 0.24f, 0.62f to 0.32f, 0.68f to 0.22f, 0.74f to 0.16f).forEach { (yPct, halfW) ->
+            drawLine(
+                color = shimmerColor,
+                start = Offset(w * (0.44f - halfW * 0.5f), h * yPct),
+                end = Offset(w * (0.44f + halfW * 0.5f), h * yPct),
+                strokeWidth = 6f,
+                cap = StrokeCap.Round
+            )
+        }
+
+        // Pine forest flanks on left & right shoreline
+        val leftTrees = listOf(0.06f to 0.33f, 0.14f to 0.37f, 0.22f to 0.42f, 0.30f to 0.46f)
+        val rightTrees = listOf(0.94f to 0.32f, 0.85f to 0.37f, 0.76f to 0.41f, 0.68f to 0.46f)
+        (leftTrees + rightTrees).forEachIndexed { idx, (tx, topY) ->
+            val col = if (darkTheme) Color(0xFF244D3A) else if (idx % 2 == 0) Color(0xFF2E6347) else Color(0xFF427B5A)
+            val trunkH = h * 0.56f - h * topY
+            val tri = Path().apply {
+                moveTo(w * tx, h * topY)
+                lineTo(w * tx - trunkH * 0.26f, h * 0.56f)
+                lineTo(w * tx + trunkH * 0.26f, h * 0.56f)
+                close()
+            }
+            drawPath(tri, color = col)
+        }
+
+        // Foreground grassy hill banks & bottom ivory fade
+        val leftBank = Path().apply {
+            moveTo(0f, h * 0.68f)
+            cubicTo(w * 0.22f, h * 0.72f, w * 0.38f, h * 0.84f, w * 0.56f, h)
+            lineTo(0f, h)
+            close()
+        }
+        val rightBank = Path().apply {
+            moveTo(w, h * 0.64f)
+            cubicTo(w * 0.74f, h * 0.72f, w * 0.58f, h * 0.85f, w * 0.40f, h)
+            lineTo(w, h)
+            close()
+        }
+        drawPath(leftBank, color = if (darkTheme) Color(0xFF1F382D) else Color(0xFFE7F0E7))
+        drawPath(rightBank, color = if (darkTheme) Color(0xFF1B3027) else Color(0xFFDCF0E2))
+
+        // Foreground botanical leaf fronds framing bottom corners
+        val leafDark = if (darkTheme) Color(0xFF3E7B59) else Color(0xFF43815B)
+        val leafLight = if (darkTheme) Color(0xFF5FA37B) else Color(0xFF70AC7D)
+        val frontLeft = Path().apply {
+            moveTo(0f, h)
+            cubicTo(w * 0.04f, h * 0.76f, w * 0.14f, h * 0.64f, w * 0.22f, h * 0.60f)
+            cubicTo(w * 0.19f, h * 0.74f, w * 0.14f, h * 0.88f, w * 0.09f, h)
+            close()
+        }
+        val frontRight = Path().apply {
+            moveTo(w, h)
+            cubicTo(w * 0.94f, h * 0.76f, w * 0.84f, h * 0.64f, w * 0.75f, h * 0.58f)
+            cubicTo(w * 0.80f, h * 0.75f, w * 0.85f, h * 0.90f, w * 0.90f, h)
+            close()
+        }
+        drawPath(frontLeft, color = leafDark)
+        drawPath(frontRight, color = leafLight)
+    }
+}
+
+/**
+ * Subtle layered botanical corner leaves backdrop matching the onboarding pages.
+ */
+@Composable
+fun OnboardingBotanicalFrame(
+    darkTheme: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val leafWash = if (darkTheme) Color(0x1E6BB68B) else Color(0x2856966F)
+        val leafCrisp = if (darkTheme) Color(0x2E7CC49E) else Color(0x3D498863)
+
+        // Bottom rolling hill fade
+        val hill = Path().apply {
+            moveTo(0f, h * 0.82f)
+            cubicTo(w * 0.30f, h * 0.72f, w * 0.68f, h * 0.88f, w, h * 0.78f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(hill, color = leafWash)
+
+        // Top-right corner leaves
+        val tr1 = Path().apply {
+            moveTo(w, h * 0.08f)
+            cubicTo(w * 0.84f, h * 0.09f, w * 0.78f, h * 0.16f, w * 0.86f, h * 0.21f)
+            cubicTo(w * 0.94f, h * 0.19f, w * 0.98f, h * 0.14f, w, h * 0.08f)
+            close()
+        }
+        drawPath(tr1, color = leafWash)
+
+        // Bottom-left foliage leaves
+        val bl1 = Path().apply {
+            moveTo(0f, h * 0.86f)
+            cubicTo(w * 0.08f, h * 0.70f, w * 0.20f, h * 0.66f, w * 0.22f, h * 0.74f)
+            cubicTo(w * 0.18f, h * 0.84f, w * 0.10f, h * 0.92f, 0f, h * 0.94f)
+            close()
+        }
+        // Bottom-right foliage leaves
+        val br1 = Path().apply {
+            moveTo(w, h * 0.84f)
+            cubicTo(w * 0.88f, h * 0.68f, w * 0.76f, h * 0.65f, w * 0.76f, h * 0.74f)
+            cubicTo(w * 0.80f, h * 0.84f, w * 0.90f, h * 0.92f, w, h * 0.94f)
+            close()
+        }
+        drawPath(bl1, color = leafCrisp)
+        drawPath(br1, color = leafCrisp)
+    }
+}
+
+/**
+ * Curated illustration for each of the 6 onboarding target cards.
+ */
+@Composable
+fun OnboardingTargetArtwork(
+    targetKey: String,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val cx = w / 2f
+        val cy = h / 2f
+
+        when (targetKey) {
+            "productive" -> {
+                // Concentric green bullseye target + diagonal dart
+                drawCircle(Color(0xFF4CA982), radius = w * 0.36f, center = Offset(cx, cy))
+                drawCircle(Color.White, radius = w * 0.24f, center = Offset(cx, cy))
+                drawCircle(Color(0xFF1E4D3B), radius = w * 0.13f, center = Offset(cx, cy))
+                drawLine(Color(0xFF1A4032), Offset(cx, cy), Offset(w * 0.86f, h * 0.16f), strokeWidth = 5.5f, cap = StrokeCap.Round)
+            }
+            "healthy" -> {
+                // Coral heart + white ECG heartbeat line + twin green accent leaves
+                val heart = Path().apply {
+                    moveTo(cx, h * 0.78f)
+                    cubicTo(w * 0.14f, h * 0.58f, w * 0.16f, h * 0.24f, cx, h * 0.36f)
+                    cubicTo(w * 0.84f, h * 0.24f, w * 0.86f, h * 0.58f, cx, h * 0.78f)
+                    close()
+                }
+                drawPath(heart, color = Color(0xFFF08A81))
+                val pulse = Path().apply {
+                    moveTo(w * 0.24f, h * 0.52f)
+                    lineTo(w * 0.38f, h * 0.52f)
+                    lineTo(w * 0.45f, h * 0.39f)
+                    lineTo(w * 0.53f, h * 0.62f)
+                    lineTo(w * 0.60f, h * 0.52f)
+                    lineTo(w * 0.76f, h * 0.52f)
+                }
+                drawPath(pulse, color = Color.White, style = Stroke(width = 3.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawOval(Color(0xFF72B67B), topLeft = Offset(w * 0.14f, h * 0.60f), size = Size(w * 0.14f, h * 0.10f))
+                drawOval(Color(0xFF72B67B), topLeft = Offset(w * 0.72f, h * 0.60f), size = Size(w * 0.14f, h * 0.10f))
+            }
+            "money" -> {
+                // Warm golden stacked coins
+                listOf(0.68f, 0.54f, 0.40f).forEachIndexed { idx, yPct ->
+                    drawOval(
+                        color = if (idx % 2 == 0) Color(0xFFE6AC3E) else Color(0xFFF5C962),
+                        topLeft = Offset(w * 0.22f, h * yPct),
+                        size = Size(w * 0.38f, h * 0.18f)
+                    )
+                }
+                listOf(0.68f, 0.56f).forEachIndexed { idx, yPct ->
+                    drawOval(
+                        color = if (idx == 0) Color(0xFFDF9F2D) else Color(0xFFF8D678),
+                        topLeft = Offset(w * 0.46f, h * yPct),
+                        size = Size(w * 0.34f, h * 0.16f)
+                    )
+                }
+            }
+            "stress" -> {
+                // Pastel lavender-purple calming lotus blossom
+                val petals = listOf(-0.22f, 0.22f)
+                petals.forEach { dx ->
+                    drawOval(
+                        color = Color(0xFFCBB1E6),
+                        topLeft = Offset(cx + w * dx - w * 0.16f, h * 0.36f),
+                        size = Size(w * 0.32f, h * 0.36f)
+                    )
+                }
+                val centerPetal = Path().apply {
+                    moveTo(cx, h * 0.20f)
+                    cubicTo(w * 0.68f, h * 0.42f, w * 0.64f, h * 0.74f, cx, h * 0.78f)
+                    cubicTo(w * 0.36f, h * 0.74f, w * 0.32f, h * 0.42f, cx, h * 0.20f)
+                    close()
+                }
+                drawPath(centerPetal, color = Color(0xFFAF89D6))
+                drawOval(Color(0xFF88BA94), topLeft = Offset(w * 0.22f, h * 0.68f), size = Size(w * 0.56f, h * 0.14f))
+            }
+            "fit" -> {
+                // Teal botanical dumbbell
+                val bar = Path().apply {
+                    moveTo(w * 0.32f, h * 0.42f)
+                    lineTo(w * 0.68f, h * 0.58f)
+                }
+                drawPath(bar, color = Color(0xFF4F877D), style = Stroke(width = 9f, cap = StrokeCap.Round))
+                drawCircle(Color(0xFF609C91), radius = w * 0.14f, center = Offset(w * 0.28f, h * 0.38f))
+                drawCircle(Color(0xFF3E7067), radius = w * 0.08f, center = Offset(w * 0.28f, h * 0.38f))
+                drawCircle(Color(0xFF609C91), radius = w * 0.14f, center = Offset(w * 0.72f, h * 0.62f))
+                drawCircle(Color(0xFF3E7067), radius = w * 0.08f, center = Offset(w * 0.72f, h * 0.62f))
+            }
+            else -> {
+                // Fresh botanical sprout in dark soil mound
+                drawOval(Color(0xFF6E503E), topLeft = Offset(w * 0.22f, h * 0.66f), size = Size(w * 0.56f, h * 0.18f))
+                drawLine(Color(0xFF28744B), Offset(cx, h * 0.70f), Offset(cx, h * 0.36f), strokeWidth = 5f, cap = StrokeCap.Round)
+                val lLeaf = Path().apply {
+                    moveTo(cx, h * 0.48f)
+                    cubicTo(w * 0.22f, h * 0.44f, w * 0.20f, h * 0.20f, w * 0.44f, h * 0.30f)
+                    close()
+                }
+                val rLeaf = Path().apply {
+                    moveTo(cx, h * 0.44f)
+                    cubicTo(w * 0.78f, h * 0.40f, w * 0.80f, h * 0.16f, w * 0.56f, h * 0.26f)
+                    close()
+                }
+                drawPath(lLeaf, color = Color(0xFF64AD52))
+                drawPath(rLeaf, color = Color(0xFF2B7A4E))
+            }
+        }
+    }
+}

@@ -26,7 +26,7 @@ import com.montra.app.core.data.local.entity.*
         MantraEntity::class,
         UserSettingsEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(MontraTypeConverters::class)
@@ -126,6 +126,14 @@ abstract class MontraDatabase : RoomDatabase() {
                 db.execSQL("DROP TABLE `user_settings`")
                 db.execSQL("ALTER TABLE `user_settings_new` RENAME TO `user_settings`")
                 db.execSQL("PRAGMA foreign_keys=ON")
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `user_settings` ADD COLUMN `has_entered_name` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `user_settings` ADD COLUMN `onboarding_targets_json` TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("UPDATE `user_settings` SET `has_entered_name` = 1 WHERE `has_completed_onboarding` = 1")
             }
         }
     }

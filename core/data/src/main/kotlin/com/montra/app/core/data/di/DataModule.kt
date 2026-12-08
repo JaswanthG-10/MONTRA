@@ -22,7 +22,11 @@ object DatabaseModule {
     @Singleton
     fun provideMontraDatabase(@ApplicationContext context: Context): MontraDatabase =
         Room.databaseBuilder(context, MontraDatabase::class.java, "montra.db")
-            .addMigrations(MontraDatabase.MIGRATION_1_2, MontraDatabase.MIGRATION_2_3)
+            .addMigrations(
+                MontraDatabase.MIGRATION_1_2,
+                MontraDatabase.MIGRATION_2_3,
+                MontraDatabase.MIGRATION_3_4
+            )
             .fallbackToDestructiveMigrationOnDowngrade()
             .build()
 

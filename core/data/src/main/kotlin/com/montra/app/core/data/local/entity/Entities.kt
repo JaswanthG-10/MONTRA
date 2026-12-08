@@ -302,6 +302,8 @@ data class UserSettingsEntity(
     @ColumnInfo(name = "haptics_enabled") val hapticsEnabled: Boolean = true,
     @ColumnInfo(name = "celebrations_enabled") val celebrationsEnabled: Boolean = true,
     @ColumnInfo(name = "has_completed_onboarding") val hasCompletedOnboarding: Boolean = false,
+    @ColumnInfo(name = "has_entered_name") val hasEnteredName: Boolean = false,
+    @ColumnInfo(name = "onboarding_targets_json") val onboardingTargetsJson: String = "[]",
     @ColumnInfo(name = "display_name") val displayName: String = "Friend",
     @ColumnInfo(name = "profile_tagline") val profileTagline: String = "Build better habits",
     @ColumnInfo(name = "avatar_key") val avatarKey: String = "sprout",

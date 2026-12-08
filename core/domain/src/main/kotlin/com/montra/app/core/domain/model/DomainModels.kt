@@ -180,6 +180,8 @@ data class UserSettings(
     val hapticsEnabled: Boolean = true,
     val celebrationsEnabled: Boolean = true,
     val hasCompletedOnboarding: Boolean = false,
+    val hasEnteredName: Boolean = false,
+    val onboardingTargets: Set<String> = emptySet(),
     val displayName: String = "Friend",
     val profileTagline: String = "Build better habits",
     val avatarKey: String = "sprout",

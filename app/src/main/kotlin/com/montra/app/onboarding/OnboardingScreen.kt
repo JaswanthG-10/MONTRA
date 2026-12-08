@@ -1,152 +1,630 @@
 package com.montra.app.onboarding
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.montra.app.core.designsystem.components.MontraBotanicalBackdrop
-import com.montra.app.core.designsystem.components.MontraCard
-import com.montra.app.core.designsystem.components.SunriseHeroArtwork
+import androidx.compose.ui.unit.sp
+import com.montra.app.core.designsystem.components.OnboardingBotanicalFrame
+import com.montra.app.core.designsystem.components.OnboardingTargetArtwork
+import com.montra.app.core.designsystem.components.WelcomeSceneryArtwork
 import com.montra.app.core.designsystem.icons.MontraLeafMark
+import com.montra.app.core.designsystem.theme.MontraColors
+import com.montra.app.core.designsystem.theme.MontraEditorialSerif
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.ui.LocalStrings
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
+/**
+ * Page 1: Automatic Welcome screen shown on every fresh app launch for ~2.4 seconds
+ * before routing either to the Name step, Target step, or existing Main Dashboard.
+ */
 @Composable
-fun OnboardingScreen(onFinish: (String) -> Unit) {
+fun WelcomeScreen(
+    isSettingsLoaded: Boolean,
+    onWelcomeComplete: () -> Unit
+) {
     val s = LocalStrings.current
-    var page by remember { mutableIntStateOf(0) }
-    var name by remember { mutableStateOf("") }
-    val notifLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { onFinish(name) }
+    val loadedState = rememberUpdatedState(isSettingsLoaded)
+    val latestOnComplete = rememberUpdatedState(onWelcomeComplete)
+    val isLight = MaterialTheme.colorScheme.background == MontraColors.IvoryCanvas
 
-    MontraBotanicalBackdrop {
+    LaunchedEffect(Unit) {
+        val minDisplayDelay = async { delay(2400L) }
+        val settingsReady = async {
+            snapshotFlow { loadedState.value }.first { it }
+        }
+        minDisplayDelay.await()
+        settingsReady.await()
+        latestOnComplete.value()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        OnboardingBotanicalFrame(
+            darkTheme = !isLight,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        WelcomeSceneryArtwork(
+            darkTheme = !isLight,
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.56f)
+                .align(Alignment.BottomCenter)
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(MontraSpacing.lg),
+                .navigationBarsPadding()
+                .padding(horizontal = MontraSpacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.height(52.dp))
+            MontraBrandHeader()
+            Spacer(Modifier.height(26.dp))
+            Text(
+                text = s.welcomeTaglineHeadline,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontFamily = MontraEditorialSerif,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = s.welcomeTaglineSubtitle,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.weight(1f))
+            OnboardingStepDots(activeStep = 0)
+            Spacer(Modifier.height(22.dp))
+        }
+    }
+}
+
+/**
+ * Page 2: First-time name entry screen ("What's your name?").
+ */
+@Composable
+fun OnboardingNameScreen(
+    initialName: String,
+    isSaving: Boolean,
+    onSubmitName: (String) -> Unit
+) {
+    val s = LocalStrings.current
+    val isLight = MaterialTheme.colorScheme.background == MontraColors.IvoryCanvas
+    var name by remember(initialName) {
+        mutableStateOf(if (initialName == "Friend") "" else initialName)
+    }
+    var showError by remember { mutableStateOf(false) }
+
+    fun attemptSubmit() {
+        val trimmed = name.trim()
+        if (trimmed.isBlank()) {
+            showError = true
+        } else if (!isSaving) {
+            onSubmitName(trimmed)
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        OnboardingBotanicalFrame(
+            darkTheme = !isLight,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = MontraSpacing.lg, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    MontraLeafMark(size = 26.dp)
-                    Text(s.appName, style = MaterialTheme.typography.titleLarge)
-                }
-                TextButton(onClick = { onFinish(name) }) { Text(s.skip) }
-            }
-
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(MontraSpacing.md)
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                SunriseHeroArtwork(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(170.dp)
+                Spacer(Modifier.height(28.dp))
+                MontraBrandHeader()
+                Spacer(Modifier.height(28.dp))
+
+                Text(
+                    text = s.onboardingAskNameTitle,
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontFamily = MontraEditorialSerif,
+                        fontSize = 34.sp,
+                        lineHeight = 40.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = s.onboardingAskNameSubtitle,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
 
-                when (page) {
-                    0 -> {
-                        Text(
-                            s.onboardingHeadline,
-                            style = MaterialTheme.typography.displaySmall,
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            s.onboardingBody,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
+                // Golden subtle organic brush underline
+                Canvas(
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .size(width = 112.dp, height = 8.dp)
+                ) {
+                    val stroke = Path().apply {
+                        moveTo(0f, size.height * 0.7f)
+                        quadraticTo(size.width * 0.5f, 0f, size.width, size.height * 0.65f)
                     }
-                    1 -> {
-                        Text(
-                            s.onboardingNameTitle,
-                            style = MaterialTheme.typography.headlineMedium,
-                            textAlign = TextAlign.Center
-                        )
-                        MontraCard {
-                            OutlinedTextField(
-                                value = name,
-                                onValueChange = { name = it.take(30) },
-                                label = { Text(s.onboardingNameQuestion) },
-                                placeholder = { Text(s.onboardingNamePlaceholder) },
-                                singleLine = true,
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier.fillMaxWidth()
+                    drawPath(
+                        stroke,
+                        color = MontraColors.HoneyGold.copy(alpha = 0.85f),
+                        style = Stroke(width = 4.5f, cap = StrokeCap.Round)
+                    )
+                }
+
+                Spacer(Modifier.height(34.dp))
+
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = if (isLight) Color.White else MaterialTheme.colorScheme.surface,
+                    shadowElevation = 4.dp,
+                    border = if (showError) BorderStroke(1.5.dp, MontraColors.SlipRose)
+                    else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    TextField(
+                        value = name,
+                        onValueChange = { next ->
+                            name = next.take(36)
+                            if (showError && next.isNotBlank()) showError = false
+                        },
+                        placeholder = {
+                            Text(
+                                text = s.onboardingEnterNameHint,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                             )
-                        }
-                    }
-                    else -> {
-                        Text(
-                            s.onboardingNotifTitle,
-                            style = MaterialTheme.typography.headlineMedium,
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            s.onboardingNotifBody,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
-                    }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Person,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary
+                            )
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(onNext = { attemptSubmit() }),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            errorIndicatorColor = Color.Transparent
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = 4.dp)
+                    )
+                }
+
+                if (showError) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = s.onboardingNameRequiredError,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MontraColors.SlipRose,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                if (page < 2) {
-                    Button(
-                        onClick = { page++ },
-                        shape = RoundedCornerShape(MontraSpacing.pillCorner),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 52.dp)
-                    ) {
-                        Text(s.continueBtn)
-                    }
-                } else {
-                    Button(
-                        onClick = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                onFinish(name)
+                Button(
+                    onClick = ::attemptSubmit,
+                    enabled = name.isNotBlank() && !isSaving,
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = if (isLight) Color(0xFFDCE5DE) else MaterialTheme.colorScheme.surfaceVariant,
+                        disabledContentColor = if (isLight) Color(0xFF566A60) else MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                ) {
+                    Text(
+                        text = s.nextBtn,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                OnboardingStepDots(activeStep = 1)
+            }
+        }
+    }
+}
+
+private data class OnboardingTargetOption(
+    val key: String,
+    val label: String
+)
+
+/**
+ * Page 3: Multi-select user preference targets ("What's your target?").
+ * Collects preferences only and then launches the existing main dashboard.
+ */
+@Composable
+fun OnboardingTargetScreen(
+    initialTargets: Set<String>,
+    isSaving: Boolean,
+    onBack: (() -> Unit)?,
+    onCompleteTargets: (Set<String>) -> Unit
+) {
+    val s = LocalStrings.current
+    val isLight = MaterialTheme.colorScheme.background == MontraColors.IvoryCanvas
+    var selectedTargets by remember(initialTargets) { mutableStateOf(initialTargets) }
+    var showHint by remember { mutableStateOf(false) }
+
+    val options = remember(s) {
+        listOf(
+            OnboardingTargetOption("productive", s.targetBeMoreProductive),
+            OnboardingTargetOption("healthy", s.targetBuildHealthyHabits),
+            OnboardingTargetOption("money", s.targetSaveMoney),
+            OnboardingTargetOption("stress", s.targetReduceStress),
+            OnboardingTargetOption("fit", s.targetStayFit),
+            OnboardingTargetOption("self_improvement", s.targetSelfImprovement)
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        OnboardingBotanicalFrame(
+            darkTheme = !isLight,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = MontraSpacing.md, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    if (onBack != null) {
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .size(48.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isLight) Color(0xFFE3ECE4)
+                                        else MaterialTheme.colorScheme.surfaceVariant
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = s.back,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
-                        },
-                        shape = RoundedCornerShape(MontraSpacing.pillCorner),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 52.dp)
-                    ) {
-                        Text(s.enableRemindersStartBtn)
+                        }
                     }
-                    TextButton(
-                        onClick = { onFinish(name) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(s.notNowBtn)
+                    MontraBrandHeader(modifier = Modifier.align(Alignment.Center))
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                Text(
+                    text = s.onboardingAskTargetTitle,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontFamily = MontraEditorialSerif,
+                        fontSize = 30.sp,
+                        lineHeight = 35.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = s.onboardingAskTargetSubtitle,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.5.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(18.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    options.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            pair.forEach { option ->
+                                val isSelected = option.key in selectedTargets
+                                TargetChoiceCard(
+                                    option = option,
+                                    isSelected = isSelected,
+                                    isLight = isLight,
+                                    onClick = {
+                                        showHint = false
+                                        selectedTargets = if (isSelected) {
+                                            selectedTargets - option.key
+                                        } else {
+                                            selectedTargets + option.key
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
                     }
                 }
+
+                if (showHint && selectedTargets.isEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = s.onboardingTargetRequiredHint,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MontraColors.SlipRose,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 18.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                Button(
+                    onClick = {
+                        if (selectedTargets.isEmpty()) {
+                            showHint = true
+                        } else if (!isSaving) {
+                            onCompleteTargets(selectedTargets)
+                        }
+                    },
+                    enabled = selectedTargets.isNotEmpty() && !isSaving,
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = if (isLight) Color(0xFFDCE5DE) else MaterialTheme.colorScheme.surfaceVariant,
+                        disabledContentColor = if (isLight) Color(0xFF566A60) else MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                ) {
+                    Text(
+                        text = s.letsGoBtn,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                OnboardingStepDots(activeStep = 2)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TargetChoiceCard(
+    option: OnboardingTargetOption,
+    isSelected: Boolean,
+    isLight: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val containerColor = when {
+        isSelected && isLight -> Color(0xFFF1FAF4)
+        isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+        isLight -> Color.White
+        else -> MaterialTheme.colorScheme.surface
+    }
+    val border = if (isSelected) {
+        BorderStroke(1.8.dp, MaterialTheme.colorScheme.primary)
+    } else {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+    }
+
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = containerColor,
+        border = border,
+        shadowElevation = if (isSelected) 3.dp else 1.5.dp,
+        modifier = modifier.heightIn(min = 128.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                    .border(
+                        width = 1.6.dp,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant,
+                        shape = CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isSelected) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.Center)
+                    .padding(top = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OnboardingTargetArtwork(
+                    targetKey = option.key,
+                    modifier = Modifier.size(54.dp)
+                )
+                Text(
+                    text = option.label,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 17.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MontraBrandHeader(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        MontraLeafMark(size = 42.dp)
+        Text(
+            text = LocalStrings.current.appName.uppercase(),
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontFamily = MontraEditorialSerif,
+                fontSize = 20.sp,
+                letterSpacing = 2.5.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+@Composable
+private fun OnboardingStepDots(
+    activeStep: Int,
+    totalSteps: Int = 3
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        repeat(totalSteps) { index ->
+            val isActive = index == activeStep
+            Box(
+                modifier = Modifier
+                    .size(if (isActive) 9.dp else 7.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isActive) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+                    )
+            )
         }
     }
 }

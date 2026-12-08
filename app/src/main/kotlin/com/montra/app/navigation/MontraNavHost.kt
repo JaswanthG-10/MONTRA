@@ -31,6 +31,7 @@ import androidx.navigation.toRoute
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.designsystem.theme.MontraTextStyles
+import com.montra.app.core.domain.model.UserSettings
 import com.montra.app.core.ui.LocalStrings
 import com.montra.app.feature.focus.FocusScreen
 import com.montra.app.feature.habits.HabitDetailScreen
@@ -44,8 +45,10 @@ import com.montra.app.feature.stats.AchievementsScreen
 import com.montra.app.feature.stats.StatsScreen
 import com.montra.app.feature.tasks.TasksScreen
 import com.montra.app.feature.today.TodayScreen
-import com.montra.app.onboarding.OnboardingScreen
+import com.montra.app.onboarding.OnboardingNameScreen
+import com.montra.app.onboarding.OnboardingTargetScreen
 import com.montra.app.onboarding.PrivacyPolicyScreen
+import com.montra.app.onboarding.WelcomeScreen
 
 private data class NavSlot(
     val label: String,
@@ -56,8 +59,12 @@ private data class NavSlot(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MontraNavHost(
-    hasCompletedOnboarding: Boolean,
-    onCompleteOnboarding: (String) -> Unit
+    settings: UserSettings,
+    isSettingsLoaded: Boolean,
+    isSavingOnboarding: Boolean,
+    onWelcomeCompleted: () -> Unit,
+    onSaveOnboardingName: (String, onSaved: () -> Unit) -> Unit,
+    onCompleteOnboardingTargets: (Set<String>, onSaved: () -> Unit) -> Unit
 ) {
     val s = LocalStrings.current
     val navController = rememberNavController()
@@ -120,19 +127,56 @@ fun MontraNavHost(
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 NavHost(
                     navController = navController,
-                    startDestination = if (hasCompletedOnboarding) TodayRoute else OnboardingRoute,
+                    startDestination = WelcomeRoute,
                     enterTransition = { fadeIn(animationSpec = tween(220)) },
                     exitTransition = { fadeOut(animationSpec = tween(180)) },
                     modifier = Modifier
                         .fillMaxSize()
                         .windowInsetsPadding(WindowInsets.statusBars)
                 ) {
-                    composable<OnboardingRoute> {
-                        OnboardingScreen(
-                            onFinish = { name ->
-                                onCompleteOnboarding(name)
-                                navController.navigate(TodayRoute) {
-                                    popUpTo<OnboardingRoute> { inclusive = true }
+                    composable<WelcomeRoute> {
+                        WelcomeScreen(
+                            isSettingsLoaded = isSettingsLoaded,
+                            onWelcomeComplete = {
+                                onWelcomeCompleted()
+                                val target = when {
+                                    settings.hasCompletedOnboarding -> TodayRoute
+                                    settings.hasEnteredName && settings.displayName.isNotBlank() -> OnboardingTargetRoute
+                                    else -> OnboardingNameRoute
+                                }
+                                navController.navigate(target) {
+                                    popUpTo<WelcomeRoute> { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+                    composable<OnboardingNameRoute> {
+                        OnboardingNameScreen(
+                            initialName = settings.displayName,
+                            isSaving = isSavingOnboarding,
+                            onSubmitName = { enteredName ->
+                                onSaveOnboardingName(enteredName) {
+                                    navController.navigate(OnboardingTargetRoute)
+                                }
+                            }
+                        )
+                    }
+                    composable<OnboardingTargetRoute> {
+                        OnboardingTargetScreen(
+                            initialTargets = settings.onboardingTargets,
+                            isSaving = isSavingOnboarding,
+                            onBack = {
+                                if (!navController.popBackStack()) {
+                                    navController.navigate(OnboardingNameRoute) {
+                                        popUpTo<OnboardingTargetRoute> { inclusive = true }
+                                    }
+                                }
+                            },
+                            onCompleteTargets = { targets ->
+                                onCompleteOnboardingTargets(targets) {
+                                    navController.navigate(TodayRoute) {
+                                        popUpTo(0) { inclusive = true }
+                                    }
                                 }
                             }
                         )
@@ -216,7 +260,7 @@ fun MontraNavHost(
                             onOpenPrivacyPolicy = { navController.navigate(PrivacyPolicyRoute) },
                             onOpenStats = { navController.navigate(AchievementsRoute) },
                             onDeletedAllData = {
-                                navController.navigate(OnboardingRoute) {
+                                navController.navigate(OnboardingNameRoute) {
                                     popUpTo(0) { inclusive = true }
                                 }
                             }
