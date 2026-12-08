@@ -86,4 +86,44 @@ class StatsAndQuietHoursTest {
         assertThat(summary.bestTimeOfDay).isNull()
         assertThat(summary.currentBestStreak).isEqualTo(0)
     }
+
+    @Test
+    fun `rolling focus and sound history keeps latest 3 independently while preserving total focus seconds`() {
+        val today = LocalDate.of(2026, 12, 8)
+        val focusSessions = listOf(2, 4, 5, 8).mapIndexed { idx, mins ->
+            FocusSession(
+                id = (idx + 1).toLong(),
+                mode = FocusMode.COUNTDOWN,
+                targetSeconds = mins * 60,
+                actualSeconds = mins * 60,
+                localDate = today,
+                startedAtMs = (idx + 1) * 1000L,
+                endedAtMs = (idx + 1) * 1000L + mins * 60_000L
+            )
+        }
+        val soundSessions = listOf("RAIN", "OCEAN", "FOREST", "FIREPLACE").mapIndexed { idx, sound ->
+            FocusSession(
+                id = (idx + 10).toLong(),
+                mode = FocusMode.SOUND,
+                targetSeconds = 0,
+                actualSeconds = (idx + 1) * 60,
+                ambientSound = sound,
+                localDate = today,
+                startedAtMs = (idx + 1) * 2000L,
+                endedAtMs = (idx + 1) * 2000L + 60_000L
+            )
+        }
+        val combined = focusSessions + soundSessions
+        val recentFocus3 = combined.filter { it.mode != FocusMode.SOUND }
+            .sortedByDescending { it.endedAtMs }
+            .take(3)
+        val recentSound3 = combined.filter { it.mode == FocusMode.SOUND }
+            .sortedByDescending { it.endedAtMs }
+            .take(3)
+        val totalFocusSeconds = combined.filter { it.mode != FocusMode.SOUND }.sumOf { it.actualSeconds }
+
+        assertThat(recentFocus3.map { it.actualSeconds / 60 }).containsExactly(8, 5, 4).inOrder()
+        assertThat(recentSound3.map { it.ambientSound }).containsExactly("FIREPLACE", "FOREST", "OCEAN").inOrder()
+        assertThat(totalFocusSeconds).isEqualTo((2 + 4 + 5 + 8) * 60)
+    }
 }

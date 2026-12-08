@@ -12,7 +12,7 @@ enum class ReminderOwnerType { HABIT, TASK }
 enum class ChallengeStatus { NOT_STARTED, ACTIVE, COMPLETED }
 enum class TaskHorizon { ONE_TIME, MONTHLY, YEARLY }
 enum class TaskPriority { LOW, MEDIUM, HIGH }
-enum class FocusMode { COUNTDOWN, STOPWATCH }
+enum class FocusMode { COUNTDOWN, STOPWATCH, SOUND }
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class Category(

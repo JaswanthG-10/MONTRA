@@ -249,16 +249,19 @@ class TaskRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setTaskCompleted(taskId: Long, completed: Boolean) {
-        db.taskDao().setTaskStatus(
+        db.taskDao().setTaskCompletionOnly(
             taskId = taskId,
             completed = completed,
-            archived = completed,
             completedAtMs = if (completed) System.currentTimeMillis() else null
         )
     }
 
     override suspend fun archiveTask(taskId: Long) {
         db.taskDao().setTaskStatus(taskId, completed = true, archived = true, completedAtMs = System.currentTimeMillis())
+    }
+
+    override suspend fun unarchiveTask(taskId: Long) {
+        db.taskDao().setTaskStatus(taskId, completed = false, archived = false, completedAtMs = null)
     }
 
     override suspend fun deleteTask(taskId: Long) {
@@ -273,11 +276,22 @@ class FocusRepositoryImpl @Inject constructor(
     override fun observeRecentSessions(limit: Int): Flow<List<FocusSession>> =
         db.focusSessionDao().observeRecentSessions(limit).map { it.map { e -> e.toDomain() } }
 
+    override fun observeRecentFocusHistory(limit: Int): Flow<List<FocusSession>> =
+        db.focusSessionDao().observeRecentFocusHistory(limit).map { it.map { e -> e.toDomain() } }
+
+    override fun observeRecentSoundHistory(limit: Int): Flow<List<FocusSession>> =
+        db.focusSessionDao().observeRecentSoundHistory(limit).map { it.map { e -> e.toDomain() } }
+
     override fun observeTotalFocusSeconds(): Flow<Long> =
         db.focusSessionDao().observeTotalFocusSeconds()
 
-    override suspend fun recordSession(session: FocusSession): Long =
-        db.focusSessionDao().insertSession(session.toEntity())
+    override suspend fun recordSession(session: FocusSession): Long = db.withTransaction {
+        val id = db.focusSessionDao().insertSession(session.toEntity())
+        if (session.mode == FocusMode.SOUND) {
+            db.focusSessionDao().pruneSoundHistory(keepCount = 3)
+        }
+        id
+    }
 }
 
 @Singleton

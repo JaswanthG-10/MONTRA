@@ -55,11 +55,14 @@ interface TaskRepository {
     suspend fun toggleSubtask(subtaskId: Long, done: Boolean)
     suspend fun setTaskCompleted(taskId: Long, completed: Boolean)
     suspend fun archiveTask(taskId: Long)
+    suspend fun unarchiveTask(taskId: Long)
     suspend fun deleteTask(taskId: Long)
 }
 
 interface FocusRepository {
     fun observeRecentSessions(limit: Int = 30): Flow<List<FocusSession>>
+    fun observeRecentFocusHistory(limit: Int = 3): Flow<List<FocusSession>>
+    fun observeRecentSoundHistory(limit: Int = 3): Flow<List<FocusSession>>
     fun observeTotalFocusSeconds(): Flow<Long>
     suspend fun recordSession(session: FocusSession): Long
 }

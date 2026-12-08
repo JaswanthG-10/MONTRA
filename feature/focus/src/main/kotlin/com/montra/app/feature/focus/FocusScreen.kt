@@ -517,6 +517,97 @@ fun FocusScreen(
                         )
                     }
                 }
+
+                // Recent Sound Sessions (strictly capped at latest 3 completed sessions)
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.GraphicEq,
+                        contentDescription = null,
+                        tint = MontraColors.LavenderAccent,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = s.recentSoundSessionsTitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                if (state.recentSoundSessions.isEmpty()) {
+                    Text(
+                        text = s.soundHistoryEmptyHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MontraColors.MutedInk
+                    )
+                } else {
+                    val soundTimeFmt = remember { DateTimeFormatter.ofPattern("hh:mm a") }
+                    state.recentSoundSessions.take(3).forEachIndexed { idx, session ->
+                        val soundKey = session.ambientSound ?: AmbientSound.RAIN.name
+                        val soundEnum = AmbientSound.entries.firstOrNull { it.name == soundKey } ?: AmbientSound.RAIN
+                        val soundTitle = s.ambientLabel(soundEnum.name, soundEnum.label)
+                        val durationText = if (session.actualSeconds >= 60) {
+                            s.focusMinutesFormat.format(session.actualSeconds / 60)
+                        } else {
+                            "${session.actualSeconds}s"
+                        }
+                        val endedTime = remember(session.endedAtMs) {
+                            Instant.ofEpochMilli(session.endedAtMs)
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalTime()
+                                .format(soundTimeFmt)
+                        }
+                        if (idx > 0) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 6.dp),
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(MontraColors.WashLavender),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.MusicNote,
+                                    contentDescription = null,
+                                    tint = MontraColors.LavenderAccent,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "$soundTitle · $durationText",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "${session.localDate} · $endedTime",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MontraColors.MutedInk
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = s.completed,
+                                tint = MontraColors.DoneGreen,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
             }
 
             // 6. Focus History & Today's Summary Card (replaces Linked Habit UI while preserving DB)

@@ -194,6 +194,9 @@ interface TaskDao {
     @Query("UPDATE task_subtasks SET is_done = :isDone WHERE id = :subtaskId")
     suspend fun setSubtaskDone(subtaskId: Long, isDone: Boolean)
 
+    @Query("UPDATE tasks SET is_completed = :completed, completed_at_ms = :completedAtMs WHERE id = :taskId")
+    suspend fun setTaskCompletionOnly(taskId: Long, completed: Boolean, completedAtMs: Long?)
+
     @Query("UPDATE tasks SET is_completed = :completed, is_archived = :archived, completed_at_ms = :completedAtMs WHERE id = :taskId")
     suspend fun setTaskStatus(taskId: Long, completed: Boolean, archived: Boolean, completedAtMs: Long?)
 
@@ -206,17 +209,26 @@ interface TaskDao {
 
 @Dao
 interface FocusSessionDao {
-    @Query("SELECT * FROM focus_sessions ORDER BY started_at_ms DESC LIMIT :limit")
+    @Query("SELECT * FROM focus_sessions WHERE mode != 'SOUND' ORDER BY ended_at_ms DESC, id DESC LIMIT :limit")
     fun observeRecentSessions(limit: Int = 30): Flow<List<FocusSessionEntity>>
+
+    @Query("SELECT * FROM focus_sessions WHERE mode != 'SOUND' ORDER BY ended_at_ms DESC, id DESC LIMIT :limit")
+    fun observeRecentFocusHistory(limit: Int = 3): Flow<List<FocusSessionEntity>>
+
+    @Query("SELECT * FROM focus_sessions WHERE mode = 'SOUND' ORDER BY ended_at_ms DESC, id DESC LIMIT :limit")
+    fun observeRecentSoundHistory(limit: Int = 3): Flow<List<FocusSessionEntity>>
 
     @Query("SELECT * FROM focus_sessions ORDER BY started_at_ms DESC")
     suspend fun getAllSessions(): List<FocusSessionEntity>
 
-    @Query("SELECT COALESCE(SUM(actual_seconds), 0) FROM focus_sessions")
+    @Query("SELECT COALESCE(SUM(actual_seconds), 0) FROM focus_sessions WHERE mode != 'SOUND'")
     fun observeTotalFocusSeconds(): Flow<Long>
 
     @Insert
     suspend fun insertSession(session: FocusSessionEntity): Long
+
+    @Query("DELETE FROM focus_sessions WHERE mode = 'SOUND' AND id NOT IN (SELECT id FROM focus_sessions WHERE mode = 'SOUND' ORDER BY ended_at_ms DESC, id DESC LIMIT :keepCount)")
+    suspend fun pruneSoundHistory(keepCount: Int = 3)
 
     @Query("UPDATE focus_sessions SET habit_id = :toHabitId WHERE habit_id = :fromHabitId")
     suspend fun reassignHabit(fromHabitId: Long, toHabitId: Long)

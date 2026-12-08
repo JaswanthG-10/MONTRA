@@ -42,9 +42,12 @@ class TasksViewModel @Inject constructor(
         horizon: TaskHorizon,
         priority: TaskPriority,
         dueDate: LocalDate?,
-        subtaskTitles: List<String>
+        dueTimeMinutes: Int?,
+        subtaskTitles: List<String>,
+        existingTask: TaskItem? = null
     ) {
         if (title.isBlank()) return
+        val existingDoneByTitle = existingTask?.subtasks?.associate { it.title.trim() to it.isDone } ?: emptyMap()
         viewModelScope.launch {
             taskRepository.saveTask(
                 TaskItem(
@@ -54,10 +57,21 @@ class TasksViewModel @Inject constructor(
                     horizon = horizon,
                     priority = priority,
                     dueLocalDate = dueDate,
+                    dueTimeMinutes = dueTimeMinutes,
+                    isCompleted = existingTask?.isCompleted ?: false,
+                    isArchived = existingTask?.isArchived ?: false,
+                    completedAtMs = existingTask?.completedAtMs,
+                    createdAtMs = existingTask?.createdAtMs ?: 0L,
                     subtasks = subtaskTitles
                         .map { it.trim() }
                         .filter { it.isNotEmpty() }
-                        .mapIndexed { idx, s -> TaskSubtask(title = s, sortOrder = idx) }
+                        .mapIndexed { idx, s ->
+                            TaskSubtask(
+                                title = s,
+                                isDone = existingDoneByTitle[s] ?: false,
+                                sortOrder = idx
+                            )
+                        }
                 )
             )
         }
@@ -69,6 +83,14 @@ class TasksViewModel @Inject constructor(
 
     fun setTaskCompleted(taskId: Long, completed: Boolean) {
         viewModelScope.launch { taskRepository.setTaskCompleted(taskId, completed) }
+    }
+
+    fun archiveTask(taskId: Long) {
+        viewModelScope.launch { taskRepository.archiveTask(taskId) }
+    }
+
+    fun unarchiveTask(taskId: Long) {
+        viewModelScope.launch { taskRepository.unarchiveTask(taskId) }
     }
 
     fun deleteTask(taskId: Long) {

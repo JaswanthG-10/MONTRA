@@ -26,6 +26,7 @@ data class FocusUiState(
     val linkedHabitId: Long? = null,
     val habits: List<Habit> = emptyList(),
     val recentSessions: List<FocusSession> = emptyList(),
+    val recentSoundSessions: List<FocusSession> = emptyList(),
     val todaySessionCount: Int = 0,
     val todayFocusMinutes: Int = 0,
     val selectedSound: AmbientSound = AmbientSound.NONE,
@@ -62,19 +63,24 @@ class FocusViewModel @Inject constructor(
     private var runStartElapsedMs: Long = 0L
     private var accumulatedSecondsBeforeRun: Int = 0
     private var completionGuard = false
+    private var activeSoundStartedMs: Long = 0L
+    private var activeSoundType: AmbientSound = AmbientSound.NONE
 
     private val _state = MutableStateFlow(FocusUiState())
     val uiState: StateFlow<FocusUiState> = combine(
         _state,
         habitRepository.observeActiveHabits(),
-        focusRepository.observeRecentSessions(30)
-    ) { s, habits, sessions ->
+        focusRepository.observeRecentSessions(50),
+        focusRepository.observeRecentFocusHistory(3),
+        focusRepository.observeRecentSoundHistory(3)
+    ) { s, habits, allFocusSessions, recentFocus, recentSound ->
         val today = LocalDate.now()
-        val todaySessions = sessions.filter { it.localDate == today }
+        val todaySessions = allFocusSessions.filter { it.localDate == today && it.mode != FocusMode.SOUND }
         val todayMinutes = (todaySessions.sumOf { it.actualSeconds } / 60).coerceAtLeast(0)
         s.copy(
             habits = habits,
-            recentSessions = sessions.take(6),
+            recentSessions = recentFocus.take(3),
+            recentSoundSessions = recentSound.take(3),
             todaySessionCount = todaySessions.size,
             todayFocusMinutes = todayMinutes
         )
@@ -143,14 +149,17 @@ class FocusViewModel @Inject constructor(
     fun toggleAmbientSound(sound: AmbientSound) {
         val current = _state.value
         if (sound == AmbientSound.NONE) {
+            completeActiveSoundSession()
             audioEngine.stop()
             _state.update { it.copy(selectedSound = AmbientSound.NONE, isSoundPlaying = false) }
             return
         }
         if (current.selectedSound == sound && current.isSoundPlaying) {
+            completeActiveSoundSession()
             audioEngine.stop()
             _state.update { it.copy(isSoundPlaying = false) }
         } else {
+            beginSoundSession(sound)
             audioEngine.setSound(sound, current.soundVolume)
             _state.update { it.copy(selectedSound = sound, isSoundPlaying = true) }
         }
@@ -159,12 +168,49 @@ class FocusViewModel @Inject constructor(
     fun toggleCurrentSoundPlayback() {
         val current = _state.value
         if (current.isSoundPlaying) {
+            completeActiveSoundSession()
             audioEngine.stop()
             _state.update { it.copy(isSoundPlaying = false) }
         } else {
             val sound = if (current.selectedSound == AmbientSound.NONE) AmbientSound.RAIN else current.selectedSound
+            beginSoundSession(sound)
             audioEngine.setSound(sound, current.soundVolume)
             _state.update { it.copy(selectedSound = sound, isSoundPlaying = true) }
+        }
+    }
+
+    private fun beginSoundSession(sound: AmbientSound) {
+        if (activeSoundStartedMs > 0L && activeSoundType != AmbientSound.NONE && activeSoundType != sound) {
+            completeActiveSoundSession()
+        }
+        if (activeSoundStartedMs == 0L || activeSoundType != sound) {
+            activeSoundStartedMs = System.currentTimeMillis()
+            activeSoundType = sound
+        }
+    }
+
+    private fun completeActiveSoundSession() {
+        val startMs = activeSoundStartedMs
+        val sound = activeSoundType
+        if (startMs <= 0L || sound == AmbientSound.NONE) return
+        activeSoundStartedMs = 0L
+        activeSoundType = AmbientSound.NONE
+        val endMs = System.currentTimeMillis()
+        val elapsedSec = ((endMs - startMs) / 1000L).toInt().coerceAtLeast(1)
+        viewModelScope.launch {
+            focusRepository.recordSession(
+                FocusSession(
+                    habitId = null,
+                    mode = FocusMode.SOUND,
+                    targetSeconds = 0,
+                    actualSeconds = elapsedSec,
+                    ambientSound = sound.name,
+                    localDate = LocalDate.now(),
+                    startedAtMs = startMs,
+                    endedAtMs = endMs,
+                    autoLogged = false
+                )
+            )
         }
     }
 
@@ -215,6 +261,7 @@ class FocusViewModel @Inject constructor(
         runCatching { FocusTimerService.start(context, habitName ?: "Stay present") }
 
         if (s.selectedSound != AmbientSound.NONE && !s.isSoundPlaying) {
+            beginSoundSession(s.selectedSound)
             audioEngine.setSound(s.selectedSound, s.soundVolume)
             _state.update { it.copy(isSoundPlaying = true) }
         }
@@ -257,6 +304,7 @@ class FocusViewModel @Inject constructor(
 
         timerJob?.cancel()
         if (completedNaturally) {
+            completeActiveSoundSession()
             audioEngine.stop()
             _state.update { it.copy(isSoundPlaying = false) }
         }
@@ -350,6 +398,29 @@ class FocusViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         timerJob?.cancel()
+        val startMs = activeSoundStartedMs
+        val sound = activeSoundType
+        if (startMs > 0L && sound != AmbientSound.NONE) {
+            activeSoundStartedMs = 0L
+            activeSoundType = AmbientSound.NONE
+            val endMs = System.currentTimeMillis()
+            val elapsedSec = ((endMs - startMs) / 1000L).toInt().coerceAtLeast(1)
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                focusRepository.recordSession(
+                    FocusSession(
+                        habitId = null,
+                        mode = FocusMode.SOUND,
+                        targetSeconds = 0,
+                        actualSeconds = elapsedSec,
+                        ambientSound = sound.name,
+                        localDate = LocalDate.now(),
+                        startedAtMs = startMs,
+                        endedAtMs = endMs,
+                        autoLogged = false
+                    )
+                )
+            }
+        }
         audioEngine.stop()
         runCatching { FocusTimerService.stop(context) }
     }

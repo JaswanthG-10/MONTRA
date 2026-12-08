@@ -73,6 +73,7 @@ fun MontraNavHost(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDest = backStackEntry?.destination
     var showQuickAddSheet by remember { mutableStateOf(false) }
+    var openNewTaskSignal by remember { mutableIntStateOf(0) }
 
     val leftTabs = remember(s) {
         listOf(
@@ -225,7 +226,9 @@ fun MontraNavHost(
                         val args = entry.toRoute<FocusRoute>()
                         FocusScreen(initialHabitId = args.habitId)
                     }
-                    composable<TasksRoute> { TasksScreen() }
+                    composable<TasksRoute> {
+                        TasksScreen(openNewTaskSignal = openNewTaskSignal)
+                    }
                     composable<StatsRoute> {
                         StatsScreen(
                             onOpenHabitDetail = { id -> navController.navigate(HabitDetailRoute(id)) },
@@ -298,7 +301,13 @@ fun MontraNavHost(
                         rightTabs = rightTabs,
                         quickAddDescription = s.quickAddDesc,
                         onSelectTab = { route -> navigateTab(navController, route) },
-                        onCenterAdd = { showQuickAddSheet = true },
+                        onCenterAdd = {
+                            if (currentDest?.hasRoute<TasksRoute>() == true) {
+                                openNewTaskSignal++
+                            } else {
+                                showQuickAddSheet = true
+                            }
+                        },
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }

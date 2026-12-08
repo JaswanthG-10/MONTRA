@@ -211,6 +211,8 @@ interface MontraStrings {
     val customDurationInvalidError: String
     val applyDurationBtn: String
     val todaysFocusTitle: String
+    val recentSoundSessionsTitle: String
+    val soundHistoryEmptyHint: String
     val focusSessionsCountFormat: String
     val focusEmptyHistoryTitle: String
     val focusEmptyHistorySubtitle: String
@@ -245,6 +247,25 @@ interface MontraStrings {
     val subtasksLabel: String
     val notesLabel: String
     val deleteTaskDesc: String
+    val filterTasksDesc: String
+    val editTaskTitle: String
+    val enterTaskNameHint: String
+    val taskTitleRequiredError: String
+    val dueDateLabel: String
+    val tomorrowLabel: String
+    val thisWeekLabel: String
+    val customDateLabel: String
+    val noDueDateLabel: String
+    val dueTimeLabel: String
+    val setTimeLabel: String
+    val prioritySectionLabel: String
+    val subtasksProgressFormat: String
+    val deleteTaskConfirmTitle: String
+    val deleteTaskConfirmAction: String
+    val archiveTaskAction: String
+    val restoreTaskAction: String
+    val statusCompletedFilter: String
+    val statusPendingFilter: String
 
     // Statistics & Achievements
     val statsTitle: String
