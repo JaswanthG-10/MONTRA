@@ -1,98 +1,270 @@
- <!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f1ff">
-  <meta name="description" content="MONTRA Privacy Policy">
-  <title>Privacy Policy | MONTRA</title>
+  <title>MONTRA Privacy Policy</title>
+  <meta name="description" content="Privacy Policy for MONTRA, the calm, offline-first habit tracker by ChiosAether Studio.">
   <style>
     :root {
-      --ink: #24243a;
-      --muted: #686980;
-      --purple: #6556d9;
-      --blue: #4c83e8;
-      --pink: #e879a8;
-      --mint: #45a98e;
-      --line: #eceaf5;
+      --bg: #f5f3fb;
       --surface: #ffffff;
-      --bg: #f6f5fc;
+      --text: #1f1d2b;
+      --muted: #6b6880;
+      --border: #e7e4f3;
+      --shadow: 0 1px 2px rgba(40,30,90,.05), 0 10px 28px rgba(40,30,90,.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14121f; --surface: #1d1a2c; --text: #ece9f7;
+        --muted: #a29fb8; --border: #2e2a45; --shadow: none;
+      }
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      background:
-        radial-gradient(circle at 8% 5%, rgba(190,177,255,.24), transparent 28rem),
-        radial-gradient(circle at 95% 28%, rgba(255,190,214,.22), transparent 25rem),
-        var(--bg);
-      color: var(--ink);
-      font: 16px/1.75 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.7; -webkit-font-smoothing: antialiased;
     }
-    .page { width: min(920px, calc(100% - 32px)); margin: 34px auto 60px; }
+    a { text-underline-offset: 3px; }
+
     .hero {
-      position: relative; overflow: hidden; isolation: isolate;
-      padding: 48px 48px 42px; border-radius: 28px; color: white;
-      background: linear-gradient(118deg, #6556d9 0%, #547ce0 52%, #65b7b0 115%);
-      box-shadow: 0 22px 55px rgba(86, 83, 177, .22);
+      background: linear-gradient(120deg, #7c4dff 0%, #2196f3 45%, #00c9a7 100%);
+      color: #fff; text-align: center; padding: 56px 20px 90px;
     }
-    .hero:before, .hero:after {
-      content: ""; position: absolute; z-index: -1; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,.23);
+    .hero .logo {
+      width: 60px; height: 60px; margin: 0 auto 16px; border-radius: 18px;
+      background: rgba(255,255,255,.2); display: grid; place-items: center;
+      font-size: 28px; font-weight: 800;
     }
-    .hero:before { width: 310px; height: 310px; right: -65px; top: -175px; box-shadow: 0 0 0 30px rgba(255,255,255,.06), 0 0 0 65px rgba(255,255,255,.045); }
-    .hero:after { width: 150px; height: 150px; right: 130px; bottom: -115px; background: rgba(255,255,255,.07); }
-    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; letter-spacing: .2em; }
-    .brand-mark { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); font-size: 19px; letter-spacing: 0; }
-    h1 { margin: 28px 0 8px; font-size: clamp(36px, 7vw, 54px); line-height: 1.08; letter-spacing: -.045em; }
-    .hero p { margin: 0; max-width: 580px; color: rgba(255,255,255,.9); font-size: 16px; }
-    .updated { display: inline-block; margin-top: 24px; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); font-size: 12px; color: white; }
-    .content { display: grid; gap: 15px; margin-top: 20px; }
-    .section {
-      position: relative; padding: 27px 30px 26px 76px; border: 1px solid var(--line);
-      border-radius: 20px; background: rgba(255,255,255,.94);
-      box-shadow: 0 8px 28px rgba(50,45,95,.045);
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.2; }
+    .hero p { margin: 0; opacity: .92; }
+    .badge {
+      display: inline-block; margin-top: 18px; padding: 6px 16px; border-radius: 999px;
+      background: rgba(255,255,255,.2); font-size: .85rem;
     }
-    .number {
-      position: absolute; left: 25px; top: 27px; width: 34px; height: 34px;
-      display: grid; place-items: center; border-radius: 12px;
-      background: var(--tint); color: var(--accent); font-weight: 800; font-size: 13px;
+
+    main { max-width: 880px; margin: -52px auto 48px; padding: 0 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; box-shadow: var(--shadow);
+      padding: 26px clamp(20px, 4vw, 38px); margin-bottom: 18px;
     }
-    h2 { margin: 0 0 10px; color: var(--accent, var(--purple)); font-size: 20px; line-height: 1.35; letter-spacing: -.02em; }
-    p { margin: 8px 0; }
-    ul { margin: 9px 0; padding-left: 21px; }
-    li { padding: 3px 0; }
-    a { color: #5d62ce; text-underline-offset: 3px; }
-    .callout { padding: 13px 16px; margin-top: 13px; border-radius: 12px; background: #f5f3ff; color: #555276; font-size: 14px; }
-    .section:nth-child(6n+1) { --accent: #6556d9; --tint: #efedff; }
-    .section:nth-child(6n+2) { --accent: #347fbd; --tint: #eaf5ff; }
-    .section:nth-child(6n+3) { --accent: #269579; --tint: #e8f8f2; }
-    .section:nth-child(6n+4) { --accent: #cf6c91; --tint: #fff0f5; }
-    .section:nth-child(6n+5) { --accent: #bd8534; --tint: #fff6e7; }
-    .section:nth-child(6n) { --accent: #6875c8; --tint: #eef0ff; }
-    .footer { text-align: center; color: #85849a; font-size: 12px; padding: 24px 8px 0; }
-    @media (max-width: 600px) {
-      .page { width: min(100% - 20px, 920px); margin: 10px auto 32px; }
-      .hero { padding: 34px 25px 30px; border-radius: 22px; }
-      .section { padding: 22px 20px 22px 62px; border-radius: 16px; }
-      .number { left: 17px; top: 22px; width: 31px; height: 31px; }
-      h2 { font-size: 18px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .chip {
+      padding: 7px 14px; border-radius: 999px; font-size: .88rem; font-weight: 600;
+      background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c);
+    }
+
+    .toc h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .toc ol {
+      margin: 0; padding: 0; list-style: none; counter-reset: toc;
+      display: grid; gap: 4px 20px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+    .toc li { counter-increment: toc; }
+    .toc a {
+      display: block; padding: 6px 10px; border-radius: 8px;
+      text-decoration: none; color: var(--text); font-size: .93rem;
+    }
+    .toc a::before { content: counter(toc) ". "; color: var(--c); font-weight: 700; }
+    .toc a:hover { background: color-mix(in srgb, var(--c) 12%, transparent); }
+
+    section.card { border-top: 5px solid var(--c); scroll-margin-top: 14px; }
+    h2.t {
+      margin: 0 0 12px; font-size: 1.2rem; line-height: 1.3;
+      display: flex; align-items: center; gap: 12px;
+    }
+    h2.t .num {
+      flex: none; width: 34px; height: 34px; border-radius: 11px;
+      background: var(--c); color: #fff; display: grid; place-items: center;
+      font-size: .9rem; font-weight: 700;
+    }
+    section p { margin: 0 0 12px; }
+    section p:last-child, section ul:last-child { margin-bottom: 0; }
+    section ul { margin: 0 0 12px; padding-left: 0; list-style: none; }
+    section li { position: relative; padding: 4px 0 4px 26px; }
+    section li::before {
+      content: ""; position: absolute; left: 4px; top: 13px;
+      width: 9px; height: 9px; border-radius: 50%; background: var(--c);
+    }
+    section li strong { color: var(--c); }
+    .link-btn {
+      display: inline-block; padding: 8px 16px; border-radius: 10px;
+      background: var(--c); color: #fff; text-decoration: none; font-weight: 600;
+    }
+
+    .s1 { --c: #7c4dff; } .s2 { --c: #2196f3; } .s3 { --c: #00a896; } .s4 { --c: #f59e0b; }
+    .s5 { --c: #ef5350; } .s6 { --c: #8e24aa; } .s7 { --c: #0288d1; } .s8 { --c: #43a047; }
+    .s9 { --c: #fb8c00; } .s10 { --c: #d81b60; } .s11 { --c: #3949ab; } .s12 { --c: #00897b; }
+    .s13 { --c: #f4511e; } .s14 { --c: #6d4c41; } .s15 { --c: #5e35b1; } .s16 { --c: #1e88e5; }
+    .toc { --c: #7c4dff; }
+
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 40px; }
+
+    @media print {
+      .hero { background: none; color: #000; padding: 0 0 16px; }
+      .hero .logo, .badge, .toc { display: none; }
+      main { margin: 0; }
+      .card { box-shadow: none; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header class="hero">
-      <div class="brand"><span class="brand-mark">m</span> MONTRA</div>
-      <h1>Privacy Policy</h1>
-      <p>Your privacy matters. This policy explains what information MONTRA handles, how it is used, and the choices available to you.</p>
-      <span class="updated">Effective date: 13 December 2026</span>
-    </header>
 
-    <main class="content">
-      <section class="section">
-        <span class="number">01</span>
-        <h2>Introduction</h2>
-        <p>MONTRA is an offline-first habit tracker, task manager, focus timer, and daily intention app. This Privacy Policy describes how information is handled when you use MONTRA.</p>
-        <p>MONTRA does not require you to create an account to use its core features.</p>
-      </section>
+  <header class="hero">
+    <div class="logo">M</div>
+    <h1>MONTRA Privacy Policy</h1>
+    <p>Small promises, kept gently.</p>
+    <span class="badge">Last updated: 13 December 2026</span>
+  </header>
+
+  <main>
+
+    <nav class="card toc" aria-label="Table of contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s1">Introduction and app overview</a></li>
+        <li><a href="#s2">Information collected or entered by users</a></li>
+        <li><a href="#s3">Local data storage</a></li>
+        <li><a href="#s4">How information is used</a></li>
+        <li><a href="#s5">Notifications and alarms</a></li>
+        <li><a href="#s6">Android permissions</a></li>
+        <li><a href="#s7">Internet access and third-party services</a></li>
+        <li><a href="#s8">Purchases and payments</a></li>
+        <li><a href="#s9">Data export, backup and deletion</a></li>
+        <li><a href="#s10">Data sharing and sale</a></li>
+        <li><a href="#s11">Data retention</a></li>
+        <li><a href="#s12">Security measures</a></li>
+        <li><a href="#s13">Children's privacy</a></li>
+        <li><a href="#s14">User privacy rights</a></li>
+        <li><a href="#s15">Policy updates</a></li>
+        <li><a href="#s16">Contact and support</a></li>
+      </ol>
+    </nav>
+
+    <section class="card s1" id="s1">
+      <h2 class="t"><span class="num">1</span>Introduction and app overview</h2>
+      <p>This Privacy Policy explains how MONTRA (the "App"), developed by ChiosAether Studio ("we", "us" or "our"), handles information when you use the App.</p>
+      <p>MONTRA is an offline-first, ad-free habit tracker, focus timer and daily intention companion. It does not require an account, and your content stays on your device.</p>
+      <div class="chips">
+        <span class="chip" style="--c:#7c4dff">No account</span>
+        <span class="chip" style="--c:#00a896">Offline-first</span>
+        <span class="chip" style="--c:#f59e0b">No ads</span>
+        <span class="chip" style="--c:#ef5350">No tracking</span>
+      </div>
+    </section>
+
+    <section class="card s2" id="s2">
+      <h2 class="t"><span class="num">2</span>Information collected or entered by users</h2>
+      <p>MONTRA only holds the information you choose to enter while using it, such as:</p>
+      <ul>
+        <li>Habits, schedules, notes and completion history</li>
+        <li>Tasks, subtasks, priorities and due dates</li>
+        <li>Focus and timer sessions</li>
+        <li>Reminders and custom mantras</li>
+        <li>App preferences such as theme, language and quiet hours</li>
+      </ul>
+      <p>We do not ask for your name, email address, phone number, contacts, photos, microphone or location.</p>
+    </section>
+
+    <section class="card s3" id="s3">
+      <h2 class="t"><span class="num">3</span>Local data storage</h2>
+      <p>All information you enter is stored locally on your device in the App's private storage. We do not receive this content on our own servers, and the App does not maintain a developer-operated database of user content.</p>
+    </section>
+
+    <section class="card s4" id="s4">
+      <h2 class="t"><span class="num">4</span>How information is used</h2>
+      <p>Information stored in the App is used only on your device to provide the features you use:</p>
+      <ul>
+        <li>Showing your daily habits, tasks and progress</li>
+        <li>Calculating streaks, statistics and achievements</li>
+        <li>Scheduling the reminders and notifications you set</li>
+        <li>Running focus timers and ambient sounds</li>
+        <li>Remembering your preferences</li>
+      </ul>
+      <p>We do not use your information for advertising, profiling or analytics.</p>
+    </section>
+
+    <section class="card s5" id="s5">
+      <h2 class="t"><span class="num">5</span>Notifications and alarms</h2>
+      <p>MONTRA uses Android notification and alarm features to deliver habit reminders, daily mantra notifications and focus-session alerts that you configure. Notifications can include quick actions such as Done, Skip and Snooze. Scheduling and delivery happen on your device, and you can turn notifications off at any time in the App or in your Android settings.</p>
+    </section>
+
+    <section class="card s6" id="s6">
+      <h2 class="t"><span class="num">6</span>Android permissions</h2>
+      <p>MONTRA requests only the permissions it needs:</p>
+      <ul>
+        <li><strong>Post notifications</strong> to show your reminders</li>
+        <li><strong>Schedule exact alarms</strong> to deliver reminders at the time you choose</li>
+        <li><strong>Receive boot completed</strong> to restore your reminders after a restart</li>
+        <li><strong>Foreground service (media playback)</strong> to keep the focus timer and ambient sound running</li>
+        <li><strong>Vibrate</strong> for haptic feedback and alerts</li>
+      </ul>
+      <p>These permissions are not used to collect personal information.</p>
+    </section>
+
+    <section class="card s7" id="s7">
+      <h2 class="t"><span class="num">7</span>Internet access and third-party services</h2>
+      <p>MONTRA works fully offline and does not request internet access for its core features. The App does not include third-party advertising, analytics, crash-reporting or social-media SDKs, and it does not send your content to any third party. If we add online features in the future, we will update this policy before they are released.</p>
+    </section>
+
+    <section class="card s8" id="s8">
+      <h2 class="t"><span class="num">8</span>Purchases and payments</h2>
+      <p>MONTRA does not collect or store payment card details. If optional paid features are offered, any purchase is processed by the app store through which you obtained the App, under that store's own terms and privacy policy. We do not receive your full payment information.</p>
+    </section>
+
+    <section class="card s9" id="s9">
+      <h2 class="t"><span class="num">9</span>Data export, backup and deletion</h2>
+      <p>You stay in control of your data. MONTRA lets you:</p>
+      <ul>
+        <li>Export your data in CSV or JSON format</li>
+        <li>Create and restore a local backup</li>
+        <li>Delete your data from within the App</li>
+      </ul>
+      <p>Exported and backup files are saved to a location you choose and are then under your control. You are responsible for keeping those files safe.</p>
+    </section>
+
+    <section class="card s10" id="s10">
+      <h2 class="t"><span class="num">10</span>Data sharing and sale</h2>
+      <p>We do not sell, rent or trade your personal information. We do not share your habit, task or progress content with advertisers, data brokers or other third parties.</p>
+    </section>
+
+    <section class="card s11" id="s11">
+      <h2 class="t"><span class="num">11</span>Data retention</h2>
+      <p>Your content stays in the App's local storage until you delete it within the App, clear the App's storage, or uninstall the App. Because we do not hold your content on our servers, we have no copy to retain once you remove it from your device.</p>
+    </section>
+
+    <section class="card s12" id="s12">
+      <h2 class="t"><span class="num">12</span>Security measures</h2>
+      <p>We take a privacy-conscious, local-first approach: your data stays in the App's private storage, and the App does not transmit it over the internet. You are responsible for securing your device, for example with a screen lock, and for protecting any exported or backup files. No method of electronic storage is completely risk-free.</p>
+    </section>
+
+    <section class="card s13" id="s13">
+      <h2 class="t"><span class="num">13</span>Children's privacy</h2>
+      <p>MONTRA is not designed to knowingly collect personal information from children. Because the App does not require an account and stores user-entered content locally, we do not knowingly collect children's personal information on our servers. If you believe a child has provided personal information through the App, please contact us.</p>
+    </section>
+
+    <section class="card s14" id="s14">
+      <h2 class="t"><span class="num">14</span>User privacy rights</h2>
+      <p>Depending on where you live, you may have rights over your personal information, such as the right to access, correct, export or delete it. Since your data is stored on your own device, you can exercise these rights directly in the App by viewing and editing your entries, exporting your data, or deleting it. For any privacy question or request, please contact us using the details below.</p>
+    </section>
+
+    <section class="card s15" id="s15">
+      <h2 class="t"><span class="num">15</span>Policy updates</h2>
+      <p>We may update this Privacy Policy if the App's features or data practices change. The revised policy will be published at this same address with an updated revision date. Please review it from time to time.</p>
+    </section>
+
+    <section class="card s16" id="s16">
+      <h2 class="t"><span class="num">16</span>Contact and support</h2>
+      <p>For privacy questions or support, contact ChiosAether Studio through the MONTRA project page.</p>
+      <p><a class="link-btn" href="https://github.com/JaswanthG-10/MONTRA" target="_blank" rel="noopener">MONTRA GitHub project page</a></p>
+    </section>
+
+  </main>
+
+  <footer>&copy; 2026 ChiosAether Studio &middot; MONTRA</footer>
+
+</body>
+</html>
