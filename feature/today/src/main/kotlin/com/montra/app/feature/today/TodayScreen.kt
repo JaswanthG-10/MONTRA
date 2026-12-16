@@ -48,7 +48,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.montra.app.core.designsystem.components.*
 import com.montra.app.core.designsystem.icons.MontraIcons
-import com.montra.app.core.designsystem.icons.MontraLeafMark
 import com.montra.app.core.designsystem.theme.MontraAccents
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
@@ -132,7 +131,10 @@ fun TodayScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            MontraLeafMark(size = 28.dp)
+                            MontraBrandLogo(
+                                variant = MontraLogoVariant.CompactLeaf,
+                                modifier = Modifier.size(28.dp)
+                            )
                             Text(
                                 text = s.appName,
                                 style = MaterialTheme.typography.titleLarge,

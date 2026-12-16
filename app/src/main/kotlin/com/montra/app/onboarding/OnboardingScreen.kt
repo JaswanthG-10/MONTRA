@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -33,11 +34,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.montra.app.core.designsystem.components.MontraBrandLogo
+import com.montra.app.core.designsystem.components.MontraLogoVariant
 import com.montra.app.core.designsystem.components.OnboardingBotanicalFrame
 import com.montra.app.core.designsystem.components.OnboardingTargetArtwork
-import com.montra.app.core.designsystem.components.WelcomeSceneryArtwork
 import com.montra.app.core.designsystem.icons.MontraIcons
-import com.montra.app.core.designsystem.icons.MontraLeafMark
 import com.montra.app.core.designsystem.theme.MontraAccents
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraPlusJakartaSans
@@ -72,24 +73,17 @@ fun WelcomeScreen(
         latestOnComplete.value()
     }
 
+    val splashBg = if (isLight) {
+        Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFF3FAF5)))
+    } else {
+        Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface))
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(splashBg)
     ) {
-        OnboardingBotanicalFrame(
-            darkTheme = !isLight,
-            modifier = Modifier.fillMaxSize()
-        )
-
-        WelcomeSceneryArtwork(
-            darkTheme = !isLight,
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.56f)
-                .align(Alignment.BottomCenter)
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -97,29 +91,31 @@ fun WelcomeScreen(
                 .padding(horizontal = MontraSpacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(52.dp))
-            MontraBrandHeader()
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.weight(1f))
+            MontraBrandLogo(
+                variant = MontraLogoVariant.Full,
+                cornerRadius = 32.dp,
+                shadowElevation = 6.dp,
+                fadeIn = true,
+                modifier = Modifier
+                    .sizeIn(maxWidth = 220.dp)
+                    .fillMaxWidth(0.54f)
+            )
+            Spacer(Modifier.height(22.dp))
             Text(
                 text = s.welcomeTaglineHeadline,
-                style = MaterialTheme.typography.headlineMedium.copy(
+                style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = MontraPlusJakartaSans,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.4.sp
                 ),
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = s.welcomeTaglineSubtitle,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.weight(1.15f))
             OnboardingStepDots(activeStep = 0)
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -393,7 +389,7 @@ fun OnboardingTargetScreen(
                             }
                         }
                     }
-                    MontraBrandHeader(modifier = Modifier.align(Alignment.Center))
+                    MontraBrandHeader(compact = true, modifier = Modifier.align(Alignment.Center))
                 }
 
                 Spacer(Modifier.height(14.dp))
@@ -592,7 +588,7 @@ fun OnboardingGoalsScreen(
                             }
                         }
                     }
-                    MontraBrandHeader(modifier = Modifier.align(Alignment.Center))
+                    MontraBrandHeader(compact = true, modifier = Modifier.align(Alignment.Center))
                 }
 
                 Spacer(Modifier.height(14.dp))
@@ -890,24 +886,16 @@ private fun TargetChoiceCard(
 }
 
 @Composable
-private fun MontraBrandHeader(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        MontraLeafMark(size = 42.dp)
-        Text(
-            text = LocalStrings.current.appName.uppercase(),
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontFamily = MontraPlusJakartaSans,
-                fontSize = 19.sp,
-                letterSpacing = 2.5.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
+private fun MontraBrandHeader(
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
+) {
+    MontraBrandLogo(
+        variant = MontraLogoVariant.Full,
+        cornerRadius = if (compact) 15.dp else 22.dp,
+        shadowElevation = if (compact) 2.dp else 3.dp,
+        modifier = modifier.size(if (compact) 58.dp else 88.dp)
+    )
 }
 
 @Composable

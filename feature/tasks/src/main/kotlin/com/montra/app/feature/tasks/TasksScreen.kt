@@ -42,8 +42,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.montra.app.core.designsystem.components.BotanicalEmptyState
 import com.montra.app.core.designsystem.components.MontraBotanicalBackdrop
+import com.montra.app.core.designsystem.components.MontraBrandLogo
 import com.montra.app.core.designsystem.components.MontraCard
-import com.montra.app.core.designsystem.icons.MontraLeafMark
+import com.montra.app.core.designsystem.components.MontraLogoVariant
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.domain.i18n.MontraStrings
@@ -121,7 +122,10 @@ fun TasksScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        MontraLeafMark(size = 24.dp)
+                        MontraBrandLogo(
+                            variant = MontraLogoVariant.CompactLeaf,
+                            modifier = Modifier.size(24.dp)
+                        )
                         Text(
                             text = s.tasksTitle,
                             style = MaterialTheme.typography.headlineMedium,

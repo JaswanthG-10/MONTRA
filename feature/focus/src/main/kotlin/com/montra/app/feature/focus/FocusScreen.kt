@@ -40,7 +40,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.montra.app.core.designsystem.components.*
-import com.montra.app.core.designsystem.icons.MontraLeafMark
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraPlusJakartaSans
 import com.montra.app.core.designsystem.theme.MontraSpacing
@@ -1030,7 +1029,10 @@ private fun FocusTimerRingDisplay(
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = 4.dp, vertical = 1.dp)
         ) {
-            MontraLeafMark(size = 20.dp)
+            MontraBrandLogo(
+                variant = MontraLogoVariant.CompactLeaf,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }

@@ -28,6 +28,8 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import androidx.navigation.toRoute
+import com.montra.app.core.designsystem.components.MontraBrandLogo
+import com.montra.app.core.designsystem.components.MontraLogoVariant
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.designsystem.theme.MontraTextStyles
@@ -105,13 +107,25 @@ fun MontraNavHost(
                 NavigationRail(
                     containerColor = MaterialTheme.colorScheme.surface,
                     header = {
-                        FloatingActionButton(
-                            onClick = { showQuickAddSheet = true },
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            shape = CircleShape
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(top = 8.dp)
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = s.quickAddDesc)
+                            MontraBrandLogo(
+                                variant = MontraLogoVariant.Full,
+                                cornerRadius = 14.dp,
+                                shadowElevation = 2.dp,
+                                modifier = Modifier.size(54.dp)
+                            )
+                            FloatingActionButton(
+                                onClick = { showQuickAddSheet = true },
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = CircleShape
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = s.quickAddDesc)
+                            }
                         }
                     }
                 ) {

@@ -19,8 +19,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.montra.app.core.designsystem.components.MontraBotanicalBackdrop
+import com.montra.app.core.designsystem.components.MontraBrandLogo
 import com.montra.app.core.designsystem.components.MontraCard
-import com.montra.app.core.designsystem.icons.MontraLeafMark
+import com.montra.app.core.designsystem.components.MontraLogoVariant
 import com.montra.app.core.designsystem.theme.MontraColors
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.designsystem.theme.MontraTheme
@@ -245,7 +246,12 @@ private fun PinLockGate(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    MontraLeafMark(size = 40.dp)
+                    MontraBrandLogo(
+                        variant = MontraLogoVariant.Full,
+                        cornerRadius = 20.dp,
+                        shadowElevation = 3.dp,
+                        modifier = Modifier.size(84.dp)
+                    )
                     Text(s.welcomeBackTitle, style = MaterialTheme.typography.headlineSmall)
                     Text(
                         s.enterPinPrompt,

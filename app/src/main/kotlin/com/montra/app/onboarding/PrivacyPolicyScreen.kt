@@ -11,8 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.montra.app.core.designsystem.components.MontraBotanicalBackdrop
+import com.montra.app.core.designsystem.components.MontraBrandLogo
 import com.montra.app.core.designsystem.components.MontraCard
-import com.montra.app.core.designsystem.icons.MontraLeafMark
+import com.montra.app.core.designsystem.components.MontraLogoVariant
 import com.montra.app.core.designsystem.theme.MontraSpacing
 import com.montra.app.core.ui.LocalStrings
 
@@ -45,7 +46,10 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        MontraLeafMark(size = 34.dp)
+                        MontraBrandLogo(
+                            variant = MontraLogoVariant.CompactLeaf,
+                            modifier = Modifier.size(34.dp)
+                        )
                         Column {
                             Text(s.allFeaturesFreeTitle, style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(2.dp))
