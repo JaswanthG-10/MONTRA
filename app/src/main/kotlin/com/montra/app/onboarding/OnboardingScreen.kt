@@ -87,6 +87,7 @@ fun WelcomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(horizontal = MontraSpacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -158,6 +159,7 @@ fun OnboardingNameScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
@@ -352,6 +354,7 @@ fun OnboardingTargetScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MontraSpacing.md, vertical = 12.dp),
@@ -551,6 +554,7 @@ fun OnboardingGoalsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = MontraSpacing.md, vertical = 12.dp),

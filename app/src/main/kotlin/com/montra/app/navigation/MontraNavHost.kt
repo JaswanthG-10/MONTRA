@@ -99,7 +99,11 @@ fun MontraNavHost(
             currentDest.hasRoute<AchievementsRoute>()
         )
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         val useRail = maxWidth >= 640.dp
 
         Row(modifier = Modifier.fillMaxSize()) {
@@ -147,9 +151,7 @@ fun MontraNavHost(
                     startDestination = WelcomeRoute,
                     enterTransition = { fadeIn(animationSpec = tween(220)) },
                     exitTransition = { fadeOut(animationSpec = tween(180)) },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .windowInsetsPadding(WindowInsets.statusBars)
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     composable<WelcomeRoute> {
                         WelcomeScreen(

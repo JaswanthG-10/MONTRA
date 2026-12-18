@@ -72,7 +72,13 @@ fun MontraBotanicalBackdrop(
             }
             drawPath(bottomRightLeaf, color = leafColor)
         }
-        content()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
+        ) {
+            content()
+        }
     }
 }
 
